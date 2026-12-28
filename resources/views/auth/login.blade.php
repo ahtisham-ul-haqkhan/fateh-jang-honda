@@ -265,7 +265,7 @@
             </form>
 
             <div class="text-center mt-4 pt-3 border-top">
-                <small class="text-muted" style="font-size: 0.72rem;">&copy; {{ date('Y') }} Fateh Jang Honda &bull; Main GT Road</small>
+                <small class="text-muted" style="font-size: 0.72rem;">&copy; {{ date('Y') }} Fateh Jang Honda &bull; Kohat Road, Fateh Jang, Attock</small>
             </div>
         </div>
     </div>

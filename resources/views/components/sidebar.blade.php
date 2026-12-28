@@ -126,7 +126,7 @@
                 <span class="status-dot bg-success"></span>
                 <span class="text-white fw-semibold" style="font-size: 0.75rem;">Showroom Online</span>
             </div>
-            <div class="text-white-50" style="font-size: 0.67rem;">Main GT Road, Fateh Jang</div>
+            <div class="text-white-50" style="font-size: 0.67rem;">Kohat Road, Fateh Jang, Attock</div>
         </div>
     </div>
 </aside>
