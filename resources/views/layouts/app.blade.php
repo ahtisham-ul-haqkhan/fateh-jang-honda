@@ -20,8 +20,8 @@
             --honda-red-dark: #A30000;
             --honda-red-soft: rgba(204, 0, 0, 0.10);
             --honda-dark: #111317;
-            --honda-bg: #F4F6F9;
-            --sidebar-width: 242px;
+            --honda-bg: #F3F5F8;
+            --sidebar-width: 244px;
         }
 
         body {
@@ -39,13 +39,14 @@
         .hover-honda:hover { color: var(--honda-red) !important; }
 
         .btn-honda {
-            background-color: var(--honda-red);
-            border-color: var(--honda-red);
+            background: linear-gradient(135deg, #D90000 0%, #B30000 100%);
+            border-color: #B30000;
             color: #fff;
+            box-shadow: 0 2px 6px rgba(204, 0, 0, 0.22);
         }
         .btn-honda:hover, .btn-honda:focus {
-            background-color: var(--honda-red-dark);
-            border-color: var(--honda-red-dark);
+            background: linear-gradient(135deg, #B30000 0%, #8F0000 100%);
+            border-color: #8F0000;
             color: #fff;
         }
 
@@ -68,10 +69,11 @@
         /* Upgraded Compact Sidebar */
         .honda-sidebar {
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, #0F1115 0%, #171B22 100%);
+            background: linear-gradient(180deg, #0D0F13 0%, #161A22 100%);
             color: #E2E8F0;
             flex-shrink: 0;
             border-right: 1px solid rgba(255, 255, 255, 0.06);
+            transition: margin-left 0.24s ease;
         }
 
         @media (min-width: 992px) {
@@ -80,14 +82,17 @@
                 top: 0;
                 height: 100vh;
             }
+            body.sidebar-collapsed .honda-sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
         }
 
         .honda-logo-badge {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, var(--honda-red) 0%, #8E0000 100%);
-            box-shadow: 0 3px 10px rgba(204, 0, 0, 0.35);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #E10600 0%, #990000 100%);
+            box-shadow: 0 4px 12px rgba(204, 0, 0, 0.38);
             flex-shrink: 0;
         }
 
@@ -117,7 +122,7 @@
             font-size: 0.82rem;
             font-weight: 500;
             padding: 0.5rem 0.72rem;
-            border-radius: 0.5rem;
+            border-radius: 0.55rem;
             transition: all 0.16s ease;
         }
 
@@ -183,6 +188,8 @@
 
         .honda-header {
             z-index: 1020;
+            backdrop-filter: blur(8px);
+            background-color: rgba(255, 255, 255, 0.96) !important;
         }
 
         .avatar-circle {
@@ -192,42 +199,38 @@
             font-size: 0.68rem;
         }
 
-        .honda-search .form-control:focus {
-            box-shadow: none;
-            border-color: #CBD5E1;
-        }
-
-        /* Compact VIP Cards */
+        /* VIP Cards */
         .vip-card {
             background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 0.85rem;
-            box-shadow: 0 1px 6px rgba(15, 23, 42, 0.03);
+            border: 1px solid #E6E9EF;
+            border-radius: 0.9rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
             transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
 
         .vip-card:hover {
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
         }
 
         .kpi-icon {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 10px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             flex-shrink: 0;
         }
 
-        /* Compact Hero Showroom Banner */
+        /* Hero Showroom Banner */
         .showroom-banner {
-            background: linear-gradient(120deg, #111317 0%, #232730 60%, #7F0000 100%);
-            border-radius: 0.85rem;
+            background: linear-gradient(120deg, #0F1117 0%, #1F2430 58%, #8F0000 100%);
+            border-radius: 0.9rem;
             color: #FFFFFF;
             position: relative;
             overflow: hidden;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
         }
 
         .showroom-banner::after {
@@ -235,10 +238,10 @@
             position: absolute;
             right: -35px;
             top: -35px;
-            width: 180px;
-            height: 180px;
+            width: 190px;
+            height: 190px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(204, 0, 0, 0.35) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(225, 6, 0, 0.35) 0%, transparent 70%);
             pointer-events: none;
         }
 
@@ -259,15 +262,138 @@
             white-space: nowrap;
         }
 
-        /* Mobile Focus Tweaks */
         @media (max-width: 575.98px) {
             .showroom-banner {
-                padding: 0.95rem !important;
+                padding: 0.9rem !important;
             }
             .kpi-value {
-                font-size: 1.2rem !important;
+                font-size: 1.18rem !important;
             }
             .table > :not(caption) > * > * {
+                padding: 0.5rem 0.55rem;
+                font-size: 0.78rem;
+            }
+            .dataTables_wrapper .dataTables_length,
+            .dataTables_wrapper .dataTables_filter {
+                text-align: left !important;
+                margin-bottom: 0.45rem;
+            }
+            .dataTables_wrapper .dataTables_filter input {
+                width: 100% !important;
+                margin-left: 0 !important;
+                margin-top: 0.25rem;
+            }
+            .dataTables_wrapper .dataTables_info {
+                text-align: center !important;
+                margin-bottom: 0.4rem;
+            }
+            .dataTables_wrapper .dataTables_paginate .pagination {
+                justify-content: center !important;
+                flex-wrap: wrap;
+                gap: 0.15rem;
+            }
+            .dataTables_wrapper .dataTables_paginate .page-link {
+                padding: 0.25rem 0.55rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Global Flash Toast Notifications */
+        .honda-toast-stack {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1090;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            width: min(350px, calc(100vw - 2rem));
+        }
+
+        .honda-toast {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: #FFFFFF;
+            border-radius: 0.55rem;
+            padding: 0.75rem 0.85rem 0.9rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            border: 1px solid #EEF2F6;
+            border-left-width: 4px;
+            overflow: hidden;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            animation: hondaToastIn 0.22s ease-out;
+        }
+
+        @keyframes hondaToastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .honda-toast-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .honda-toast-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .honda-toast-title {
+            font-weight: 700;
+            font-size: 0.84rem;
+            line-height: 1.2;
+        }
+
+        .honda-toast-msg {
+            font-size: 0.76rem;
+            color: #64748B;
+            margin-top: 0.15rem;
+            word-break: break-word;
+        }
+
+        .honda-toast-progress {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 3px;
+            width: 100%;
+            animation: hondaToastProgress 4.2s linear forwards;
+        }
+
+        @keyframes hondaToastProgress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        .honda-toast-success { border-left-color: #10B981; }
+        .honda-toast-success .honda-toast-icon,
+        .honda-toast-success .honda-toast-progress { background-color: #10B981; }
+        .honda-toast-success .honda-toast-title { color: #059669; }
+
+        .honda-toast-error { border-left-color: #DC2626; }
+        .honda-toast-error .honda-toast-icon,
+        .honda-toast-error .honda-toast-progress { background-color: #DC2626; }
+        .honda-toast-error .honda-toast-title { color: #DC2626; }
+
+        .honda-toast-warning { border-left-color: #D97706; }
+        .honda-toast-warning .honda-toast-icon,
+        .honda-toast-warning .honda-toast-progress { background-color: #D97706; }
+        .honda-toast-warning .honda-toast-title { color: #D97706; }
+
+        .honda-toast-info { border-left-color: #2563EB; }
+        .honda-toast-info .honda-toast-icon,
+        .honda-toast-info .honda-toast-progress { background-color: #2563EB; }
+        .honda-toast-info .honda-toast-title { color: #2563EB; }
                 padding: 0.55rem 0.65rem;
                 font-size: 0.78rem;
             }
@@ -276,13 +402,14 @@
     @stack('styles')
 </head>
 <body>
+    <x-flash-toasts />
     <div class="app-shell">
         <x-sidebar />
 
         <div class="app-main">
             <x-header />
 
-            <main class="flex-grow-1 p-3 p-lg-3">
+            <main class="flex-grow-1 p-2 p-sm-3">
                 <div class="container-fluid px-0">
                     @yield('content')
                 </div>
@@ -294,6 +421,22 @@
 
     <!-- Bootstrap 5.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        (function () {
+            const storageKey = 'hondaSidebarCollapsed';
+            if (window.innerWidth >= 992 && localStorage.getItem(storageKey) === '1') {
+                document.body.classList.add('sidebar-collapsed');
+            }
+
+            function toggleDesktopSidebar() {
+                document.body.classList.toggle('sidebar-collapsed');
+                localStorage.setItem(storageKey, document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+            }
+
+            document.getElementById('desktopSidebarToggle')?.addEventListener('click', toggleDesktopSidebar);
+            document.getElementById('desktopSidebarCloseBtn')?.addEventListener('click', toggleDesktopSidebar);
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

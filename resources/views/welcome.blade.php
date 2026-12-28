@@ -18,11 +18,11 @@
                 </p>
             </div>
             <div class="col-12 col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
-                <a href="{{ route('roles.index') }}" class="btn btn-honda btn-sm px-3 py-1 rounded-2 fw-semibold flex-grow-1 flex-sm-grow-0">
-                    <i class="bi bi-person-badge me-1"></i> Roles
+                <a href="{{ route('users.index') }}" class="btn btn-honda btn-sm px-3 py-1 rounded-2 fw-semibold flex-grow-1 flex-sm-grow-0">
+                    <i class="bi bi-people me-1"></i> Staff &amp; Users
                 </a>
-                <a href="#service" class="btn btn-outline-light btn-sm px-3 py-1 rounded-2 fw-semibold flex-grow-1 flex-sm-grow-0">
-                    <i class="bi bi-tools me-1"></i> Book Service
+                <a href="{{ route('roles.index') }}" class="btn btn-outline-light btn-sm px-3 py-1 rounded-2 fw-semibold flex-grow-1 flex-sm-grow-0">
+                    <i class="bi bi-person-badge me-1"></i> Roles
                 </a>
             </div>
         </div>
@@ -94,6 +94,39 @@
                     <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
                         <i class="bi bi-wrench-adjustable"></i>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Graphs Row -->
+    <div class="row g-2 g-md-3 mb-3">
+        <div class="col-12 col-lg-8">
+            <div class="vip-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div>
+                        <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Monthly Sales &amp; Revenue Trend</h3>
+                        <small class="text-muted" style="font-size: 0.72rem;">Last 6 months bike units sold vs monthly target</small>
+                    </div>
+                    <span class="badge bg-honda-soft rounded-pill px-2 py-1" style="font-size: 0.68rem;">2026</span>
+                </div>
+                <div style="position: relative; height: 240px;">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="vip-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div>
+                        <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Sales by Model</h3>
+                        <small class="text-muted" style="font-size: 0.72rem;">Unit share this month</small>
+                    </div>
+                    <span class="badge bg-light text-dark border rounded-pill px-2 py-1" style="font-size: 0.68rem;">48 Units</span>
+                </div>
+                <div style="position: relative; height: 240px;">
+                    <canvas id="modelShareChart"></canvas>
                 </div>
             </div>
         </div>
@@ -286,3 +319,87 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const trendCtx = document.getElementById('salesTrendChart');
+            if (trendCtx) {
+                new Chart(trendCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [
+                            {
+                                label: 'Units Sold',
+                                data: [32, 38, 35, 42, 44, 48],
+                                backgroundColor: '#CC0000',
+                                borderRadius: 6,
+                                barPercentage: 0.55
+                            },
+                            {
+                                label: 'Monthly Target',
+                                data: [35, 35, 40, 40, 45, 45],
+                                type: 'line',
+                                borderColor: '#1E293B',
+                                backgroundColor: 'rgba(30, 41, 59, 0.08)',
+                                borderWidth: 2,
+                                tension: 0.35,
+                                pointRadius: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { boxWidth: 12, font: { size: 11 } }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#F1F5F9' },
+                                ticks: { font: { size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const shareCtx = document.getElementById('modelShareChart');
+            if (shareCtx) {
+                new Chart(shareCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['CD 70', 'CG 125', 'CG 125S Gold', 'Pridor', 'CB 150F'],
+                        datasets: [{
+                            data: [20, 13, 6, 5, 4],
+                            backgroundColor: ['#CC0000', '#1E293B', '#F59E0B', '#2563EB', '#10B981'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '64%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 10, padding: 12, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+@endpush

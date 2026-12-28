@@ -6,6 +6,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
     <style>
         .dataTables_wrapper .dataTables_filter input,
         .dataTables_wrapper .dataTables_length select {
@@ -24,88 +25,88 @@
         .page-link {
             color: #1E293B;
         }
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before {
+            background-color: var(--honda-red);
+            border-color: var(--honda-red);
+        }
     </style>
 @endpush
 
 @section('content')
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show py-2 px-3 small d-flex align-items-center gap-2 rounded-3 border-0 shadow-sm mb-3" role="alert">
-            <i class="bi bi-check-circle-fill"></i>
-            <span>{{ session('success') }}</span>
-            <button type="button" class="btn-close btn-sm ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    <!-- Filter & Action Toolbar -->
-    <div class="vip-card p-3 mb-3">
-        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
-            <form action="{{ route('roles.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                <label for="status" class="fw-semibold text-muted mb-0 text-nowrap" style="font-size: 0.75rem;">STATUS:</label>
-                <select id="status" name="status" class="form-select form-select-sm bg-light" style="min-width: 150px;" onchange="this.form.submit()">
+    <!-- Mobile-First Filter & Action Toolbar -->
+    <div class="vip-card p-2 p-sm-3 mb-3">
+        <form action="{{ route('roles.index') }}" method="GET" class="row g-2 align-items-end">
+            <div class="col-12 col-sm-6 col-md-auto">
+                <label for="status" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.68rem;">STATUS</label>
+                <select id="status" name="status" class="form-select form-select-sm bg-light" onchange="this.form.submit()">
                     <option value="all" @selected($status === 'all')>All Status</option>
                     <option value="active" @selected($status === 'active')>Active</option>
                     <option value="inactive" @selected($status === 'inactive')>Inactive</option>
                 </select>
-                @if ($status !== 'all')
-                    <a href="{{ route('roles.index') }}" class="btn btn-light btn-sm border rounded-2" title="Reset Filter">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </a>
-                @endif
-            </form>
+            </div>
 
-            <a href="{{ route('roles.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold align-self-start align-self-sm-auto">
-                <i class="bi bi-plus-circle me-1"></i> Add Role
-            </a>
-        </div>
+            @if ($status !== 'all')
+                <div class="col-12 col-sm-6 col-md-auto">
+                    <a href="{{ route('roles.index') }}" class="btn btn-light btn-sm border rounded-2 w-100" title="Reset Filter">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </a>
+                </div>
+            @endif
+
+            <div class="col-12 col-md-auto ms-md-auto">
+                <a href="{{ route('roles.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
+                    <i class="bi bi-plus-circle me-1"></i> Add Role
+                </a>
+            </div>
+        </form>
     </div>
 
     <!-- Roles DataTable Card -->
-    <div class="vip-card p-3">
-        <div class="table-responsive">
-            <table id="rolesTable" class="table table-hover align-middle w-100 mb-0">
-                <thead>
+    <div class="vip-card p-2 p-sm-3">
+        <table id="rolesTable" class="table table-hover align-middle w-100 mb-0 dt-responsive nowrap">
+            <thead>
+                <tr>
+                    <th data-priority="1">#</th>
+                    <th data-priority="1">Role Name</th>
+                    <th data-priority="4">Slug</th>
+                    <th data-priority="3">Status</th>
+                    <th data-priority="5">Created</th>
+                    <th data-priority="2" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($roles as $role)
                     <tr>
-                        <th style="width: 50px;">#</th>
-                        <th>Role Name</th>
-                        <th>Slug</th>
-                        <th>Status</th>
-                        <th>Created</th>
-                        <th class="text-end" style="width: 110px;">Actions</th>
+                        <td class="fw-semibold">{{ $loop->iteration }}</td>
+                        <td class="fw-semibold text-dark">{{ $role->name }}</td>
+                        <td>
+                            <code class="bg-light px-2 py-1 rounded text-dark" style="font-size: 0.74rem;">{{ $role->slug }}</code>
+                        </td>
+                        <td>
+                            @if ($role->is_active)
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Active</span>
+                            @else
+                                <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill">Inactive</span>
+                            @endif
+                        </td>
+                        <td class="text-muted">{{ $role->created_at?->format('d M Y') }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('roles.edit', $role) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit Role">
+                                <i class="bi bi-pencil-square text-primary"></i>
+                            </a>
+                            <form action="{{ route('roles.destroy', $role) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this role?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Role">
+                                    <i class="bi bi-trash3 text-danger"></i>
+                                </button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach ($roles as $role)
-                        <tr>
-                            <td class="fw-semibold">{{ $loop->iteration }}</td>
-                            <td class="fw-semibold text-dark">{{ $role->name }}</td>
-                            <td>
-                                <code class="bg-light px-2 py-1 rounded text-dark" style="font-size: 0.74rem;">{{ $role->slug }}</code>
-                            </td>
-                            <td>
-                                @if ($role->is_active)
-                                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Active</span>
-                                @else
-                                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill">Inactive</span>
-                                @endif
-                            </td>
-                            <td class="text-muted">{{ $role->created_at?->format('d M Y') }}</td>
-                            <td class="text-end text-nowrap">
-                                <a href="{{ route('roles.edit', $role) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit Role">
-                                    <i class="bi bi-pencil-square text-primary"></i>
-                                </a>
-                                <form action="{{ route('roles.destroy', $role) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this role?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Role">
-                                        <i class="bi bi-trash3 text-danger"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 @endsection
 
@@ -113,9 +114,13 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
     <script>
         $(document).ready(function () {
             $('#rolesTable').DataTable({
+                responsive: true,
+                autoWidth: false,
                 pageLength: 10,
                 lengthMenu: [5, 10, 25, 50],
                 order: [],

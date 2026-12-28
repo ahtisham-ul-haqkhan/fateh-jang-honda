@@ -49,6 +49,12 @@ class RoleSeeder extends Seeder
                 'description' => 'Tracks showroom invoices, installment recovery, and monthly financial reports.',
                 'is_active' => true,
             ],
+            [
+                'name' => 'POS',
+                'slug' => 'pos',
+                'description' => 'Handles point-of-sale counter billing, spare parts invoices, and daily cash receipts.',
+                'is_active' => true,
+            ],
         ];
 
         foreach ($roles as $role) {
