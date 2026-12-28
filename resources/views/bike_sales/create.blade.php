@@ -53,6 +53,10 @@
 @section('content')
     @php
         $activeMode = old('entry_mode', $defaultMode);
+        $preselectedCustomerId = old('customer_id', request('customer_id'));
+        $preselectedCustomer = $preselectedCustomerId
+            ? $customers->firstWhere('id', (int) $preselectedCustomerId)
+            : null;
         $bikeModelsJson = $bikeModels->map(fn ($m) => [
             'id' => $m->id,
             'name' => $m->name,
@@ -64,10 +68,28 @@
     <div class="vip-card p-2 p-sm-3 p-md-4 w-100">
         <div class="d-flex align-items-center justify-content-between gap-2 border-bottom pb-2 mb-3">
             <div>
-                <h2 class="h6 fw-bold mb-0">Transaction Type</h2>
-                <small class="text-muted d-none d-sm-inline">Choose what the customer is doing — only relevant fields show.</small>
+                <h2 class="h6 fw-bold mb-0">
+                    @if ($preselectedCustomer)
+                        {{ $preselectedCustomer->name }}
+                        <span class="text-muted fw-normal" style="font-size: 0.78rem;">({{ $preselectedCustomer->phone }})</span>
+                    @else
+                        Transaction Type
+                    @endif
+                </h2>
+                @if ($preselectedCustomer)
+                    @php $pBal = (float) $preselectedCustomer->net_balance; @endphp
+                    @if ($pBal > 0)
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill" style="font-size: 0.68rem;">Khata: Advance PKR {{ number_format($pBal, 0) }}</span>
+                    @elseif ($pBal < 0)
+                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill" style="font-size: 0.68rem;">Khata: Udhar PKR {{ number_format(abs($pBal), 0) }}</span>
+                    @else
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill" style="font-size: 0.68rem;">Khata: Settled</span>
+                    @endif
+                @else
+                    <small class="text-muted d-none d-sm-inline">Choose what the customer is doing — only relevant fields show.</small>
+                @endif
             </div>
-            <a href="{{ route('bike-sales.index') }}" class="btn btn-light btn-sm border rounded-2">
+            <a href="{{ $preselectedCustomer ? route('customer-ledger.show', $preselectedCustomer) : route('bike-sales.index') }}" class="btn btn-light btn-sm border rounded-2">
                 <i class="bi bi-arrow-left me-1"></i>Back
             </a>
         </div>
@@ -101,30 +123,41 @@
             <input type="hidden" name="entry_mode" id="entry_mode" value="{{ $activeMode }}">
 
             <div class="row g-2 g-sm-3">
-                <!-- Customer + Live Balance -->
-                <div class="col-12 col-md-6">
-                    <label for="customer_id" class="form-label small fw-semibold mb-1">Customer <span class="text-danger">*</span></label>
-                    <select id="customer_id" name="customer_id" class="form-select form-select-sm select2-customer @error('customer_id') is-invalid @enderror" required>
-                        <option value="">Search &amp; select customer...</option>
-                        @foreach ($customers as $customer)
-                            <option
-                                value="{{ $customer->id }}"
-                                data-balance="{{ (float) $customer->net_balance }}"
-                                data-models='@json($customer->related_model_ids)'
-                                @selected((string) old('customer_id', request('customer_id')) === (string) $customer->id)
-                            >
-                                {{ $customer->name }} ({{ $customer->phone }})
-                            </option>
-                        @endforeach
-                    </select>
-                    <div id="customerBalanceBadge" class="mt-1 small"></div>
-                    @error('customer_id')
-                        <div class="invalid-feedback d-block">{{ $message }}</div>
-                    @enderror
-                </div>
+                @if ($preselectedCustomer)
+                    <input
+                        type="hidden"
+                        id="customer_id"
+                        name="customer_id"
+                        value="{{ $preselectedCustomer->id }}"
+                        data-balance="{{ (float) $preselectedCustomer->net_balance }}"
+                        data-models='@json($preselectedCustomer->related_model_ids)'
+                    >
+                @else
+                    <!-- Customer + Live Balance -->
+                    <div class="col-12 col-md-6">
+                        <label for="customer_id" class="form-label small fw-semibold mb-1">Customer <span class="text-danger">*</span></label>
+                        <select id="customer_id" name="customer_id" class="form-select form-select-sm select2-customer @error('customer_id') is-invalid @enderror" required>
+                            <option value="">Search &amp; select customer...</option>
+                            @foreach ($customers as $customer)
+                                <option
+                                    value="{{ $customer->id }}"
+                                    data-balance="{{ (float) $customer->net_balance }}"
+                                    data-models='@json($customer->related_model_ids)'
+                                    @selected((string) old('customer_id') === (string) $customer->id)
+                                >
+                                    {{ $customer->name }} ({{ $customer->phone }})
+                                </option>
+                            @endforeach
+                        </select>
+                        <div id="customerBalanceBadge" class="mt-1 small"></div>
+                        @error('customer_id')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                @endif
 
                 <!-- Bike Model with Large Image -->
-                <div class="col-12 col-md-6">
+                <div class="col-12 {{ $preselectedCustomer ? 'col-md-4' : 'col-md-6' }}">
                     <label for="bike_model_id" class="form-label small fw-semibold mb-1">Honda Bike Model <span class="text-danger">*</span></label>
                     <select id="bike_model_id" name="bike_model_id" class="form-select form-select-sm select2-model @error('bike_model_id') is-invalid @enderror" required>
                         <option value="">Search &amp; select bike model...</option>
@@ -132,21 +165,6 @@
                     <small id="modelFilterHint" class="text-muted d-none" style="font-size: 0.7rem;"></small>
                     @error('bike_model_id')
                         <div class="invalid-feedback d-block">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <!-- Sale-only System Sales Number -->
-                <div class="col-12 col-sm-6 col-md-4 sale-only-field">
-                    <label for="sales_number" class="form-label small fw-semibold mb-1">System Sales Number</label>
-                    <input
-                        type="text"
-                        id="sales_number"
-                        name="sales_number"
-                        value="{{ old('sales_number', $nextSalesNumber) }}"
-                        class="form-control form-control-sm text-uppercase @error('sales_number') is-invalid @enderror"
-                    >
-                    @error('sales_number')
-                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
@@ -295,10 +313,27 @@
                 );
             }
 
+            function getSelectedCustomerMeta() {
+                const el = $('#customer_id');
+                if (el.is('input[type="hidden"]')) {
+                    return {
+                        id: el.val(),
+                        balance: el.data('balance'),
+                        models: el.data('models') || []
+                    };
+                }
+                const opt = el.find(':selected');
+                return {
+                    id: el.val(),
+                    balance: opt.data('balance'),
+                    models: opt.data('models') || []
+                };
+            }
+
             function rebuildBikeModelSelect() {
                 const mode = $('#entry_mode').val();
-                const selectedCustomer = $('#customer_id').find(':selected');
-                const relatedIds = selectedCustomer.data('models') || [];
+                const customerMeta = getSelectedCustomerMeta();
+                const relatedIds = customerMeta.models || [];
                 const restrictToCustomer = (mode === 'payment' || mode === 'refund');
                 const currentVal = $('#bike_model_id').val() || oldModelId;
 
@@ -306,7 +341,7 @@
                 const hint = $('#modelFilterHint');
 
                 if (restrictToCustomer) {
-                    if (!selectedCustomer.val()) {
+                    if (!customerMeta.id) {
                         list = [];
                         hint.text('Select a customer first to see their booked/sold bike models.').removeClass('d-none');
                     } else {
@@ -357,30 +392,33 @@
             }
 
             function updateCustomerState() {
-                const selected = $('#customer_id').find(':selected');
-                const bal = selected.data('balance');
+                const customerMeta = getSelectedCustomerMeta();
                 const box = $('#customerBalanceBadge');
-                if (bal === undefined || !selected.val()) {
-                    box.html('');
-                } else {
-                    const num = parseFloat(bal) || 0;
-                    if (num > 0) {
-                        box.html('<span class="badge bg-success bg-opacity-10 text-success rounded-pill">Khata: Advance Jama PKR ' + Math.round(num).toLocaleString() + '</span>');
-                    } else if (num < 0) {
-                        box.html('<span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">Khata: Udhar Receivable PKR ' + Math.round(Math.abs(num)).toLocaleString() + '</span>');
+                if (box.length) {
+                    if (customerMeta.balance === undefined || !customerMeta.id) {
+                        box.html('');
                     } else {
-                        box.html('<span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill">Khata: Settled (PKR 0)</span>');
+                        const num = parseFloat(customerMeta.balance) || 0;
+                        if (num > 0) {
+                            box.html('<span class="badge bg-success bg-opacity-10 text-success rounded-pill">Khata: Advance Jama PKR ' + Math.round(num).toLocaleString() + '</span>');
+                        } else if (num < 0) {
+                            box.html('<span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">Khata: Udhar Receivable PKR ' + Math.round(Math.abs(num)).toLocaleString() + '</span>');
+                        } else {
+                            box.html('<span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill">Khata: Settled (PKR 0)</span>');
+                        }
                     }
                 }
                 rebuildBikeModelSelect();
             }
 
-            $('.select2-customer').select2({
-                theme: 'bootstrap-5',
-                placeholder: 'Search & select customer...',
-                allowClear: true,
-                width: '100%'
-            }).on('change', updateCustomerState);
+            if ($('#customer_id').is('select')) {
+                $('.select2-customer').select2({
+                    theme: 'bootstrap-5',
+                    placeholder: 'Search & select customer...',
+                    allowClear: true,
+                    width: '100%'
+                }).on('change', updateCustomerState);
+            }
 
             $('#bike_model_id').on('change', function () {
                 if ($('#entry_mode').val() === 'sale') {

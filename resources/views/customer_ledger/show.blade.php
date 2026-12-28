@@ -93,85 +93,185 @@
         </div>
     @endif
 
-    <!-- Full All-Time Khata Table -->
-    <div class="vip-card p-2 p-sm-3">
+    <!-- Desktop Table View (md and up) -->
+    <div class="vip-card p-3 d-none d-md-block">
         <div class="table-responsive">
             <table id="customerKhataTable" class="table table-hover align-middle w-100 mb-0 text-nowrap">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th>Reference / Notes</th>
-                    <th>Debit (-)</th>
-                    <th>Credit (+)</th>
-                    <th>Running Balance</th>
-                    <th class="text-end">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($transactions as $tx)
-                    @php
-                        $bal = (float) $tx->running_balance;
-                        $modelName = $tx->bikeModel?->name ?? $tx->bikeSale?->bikeModel?->name;
-                    @endphp
+                <thead>
                     <tr>
-                        <td class="text-muted">{{ $tx->transaction_date?->format('d M Y') }}</td>
-                        <td>
-                            @if ($tx->type === 'credit')
-                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Credit / Received</span>
-                            @elseif ($tx->type === 'refund')
-                                <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill">Cash Refund</span>
-                            @else
-                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">Bike Sale (Debit)</span>
-                            @endif
-                        </td>
-                        <td>
-                            <div class="fw-semibold text-dark">{{ $tx->notes ?: ($tx->payment_method ?: '—') }}</div>
-                            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-                                @if ($modelName)
-                                    <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill" style="font-size: 0.68rem;">
-                                        <i class="bi bi-bicycle me-1"></i>{{ $modelName }}
-                                    </span>
-                                @endif
-                                @if ($tx->reference_no)
-                                    <small class="text-muted">Ref: {{ $tx->reference_no }}</small>
-                                @endif
-                            </div>
-                        </td>
-                        <td class="fw-semibold text-danger">
-                            {{ $tx->type !== 'credit' ? 'PKR '.number_format((float) $tx->amount, 0) : '—' }}
-                        </td>
-                        <td class="fw-semibold text-success">
-                            {{ $tx->type === 'credit' ? 'PKR '.number_format((float) $tx->amount, 0) : '—' }}
-                        </td>
-                        <td>
-                            @if ($bal > 0)
-                                <span class="fw-bold text-success">+ PKR {{ number_format($bal, 0) }} (Adv)</span>
-                            @elseif ($bal < 0)
-                                <span class="fw-bold text-danger">- PKR {{ number_format(abs($bal), 0) }} (Udhar)</span>
-                            @else
-                                <span class="fw-bold text-dark">PKR 0</span>
-                            @endif
-                        </td>
-                        <td class="text-end">
-                            @if (! $tx->bike_sale_id)
-                                @can('customer-ledger.delete')
-                                    <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this khata entry?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Entry">
-                                            <i class="bi bi-trash3 text-danger"></i>
-                                        </button>
-                                    </form>
-                                @endcan
-                            @else
-                                <span class="badge bg-light text-muted border" style="font-size: 0.68rem;">Sale Linked</span>
-                            @endif
-                        </td>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Reference / Notes</th>
+                        <th>Debit (-)</th>
+                        <th>Credit (+)</th>
+                        <th>Running Balance</th>
+                        <th class="text-end">Action</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach ($transactions as $tx)
+                        @php
+                            $bal = (float) $tx->running_balance;
+                            $modelName = $tx->bikeModel?->name ?? $tx->bikeSale?->bikeModel?->name;
+                        @endphp
+                        <tr>
+                            <td class="text-muted">{{ $tx->transaction_date?->format('d M Y') }}</td>
+                            <td>
+                                @if ($tx->type === 'credit')
+                                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Credit / Received</span>
+                                @elseif ($tx->type === 'refund')
+                                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill">Cash Refund</span>
+                                @else
+                                    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">Bike Sale (Debit)</span>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ $tx->notes ?: ($tx->payment_method ?: '—') }}</div>
+                                <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                    @if ($modelName)
+                                        <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill" style="font-size: 0.68rem;">
+                                            <i class="bi bi-bicycle me-1"></i>{{ $modelName }}
+                                        </span>
+                                    @endif
+                                    @if ($tx->reference_no)
+                                        <small class="text-muted">Ref: {{ $tx->reference_no }}</small>
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="fw-semibold text-danger">
+                                {{ $tx->type !== 'credit' ? 'PKR '.number_format((float) $tx->amount, 0) : '—' }}
+                            </td>
+                            <td class="fw-semibold text-success">
+                                {{ $tx->type === 'credit' ? 'PKR '.number_format((float) $tx->amount, 0) : '—' }}
+                            </td>
+                            <td>
+                                @if ($bal > 0)
+                                    <span class="fw-bold text-success">+ PKR {{ number_format($bal, 0) }} (Adv)</span>
+                                @elseif ($bal < 0)
+                                    <span class="fw-bold text-danger">- PKR {{ number_format(abs($bal), 0) }} (Udhar)</span>
+                                @else
+                                    <span class="fw-bold text-dark">PKR 0</span>
+                                @endif
+                            </td>
+                            <td class="text-end">
+                                @if (! $tx->bike_sale_id)
+                                    @can('customer-ledger.delete')
+                                        <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this khata entry?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Entry">
+                                                <i class="bi bi-trash3 text-danger"></i>
+                                            </button>
+                                        </form>
+                                    @endcan
+                                @else
+                                    <span class="badge bg-light text-muted border" style="font-size: 0.68rem;">Sale Linked</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mobile Box / Card View (< md): Credit Left, Debit Right -->
+    <div class="d-md-none">
+        <div class="mb-2">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="search" id="mobileKhataSearch" class="form-control bg-white border-start-0" placeholder="Search khata entries...">
+            </div>
+        </div>
+
+        <div class="d-flex flex-column gap-2" id="mobileKhataCards">
+            @forelse ($transactions as $tx)
+                @php
+                    $bal = (float) $tx->running_balance;
+                    $modelName = $tx->bikeModel?->name ?? $tx->bikeSale?->bikeModel?->name;
+                    $isCredit = $tx->type === 'credit';
+                @endphp
+                <div class="vip-card p-3 mobile-khata-card" data-search="{{ strtolower(($tx->notes ?? '').' '.($tx->reference_no ?? '').' '.($modelName ?? '').' '.($tx->transaction_date?->format('d M Y') ?? '')) }}">
+                    <!-- Top Row: Date, Type Badge & Delete -->
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                            <span class="text-muted fw-semibold" style="font-size: 0.72rem;">{{ $tx->transaction_date?->format('d M Y') }}</span>
+                            @if ($isCredit)
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill" style="font-size: 0.66rem;">Credit</span>
+                            @elseif ($tx->type === 'refund')
+                                <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill" style="font-size: 0.66rem;">Refund</span>
+                            @else
+                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill" style="font-size: 0.66rem;">Bike Sale</span>
+                            @endif
+                        </div>
+
+                        @if (! $tx->bike_sale_id)
+                            @can('customer-ledger.delete')
+                                <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this khata entry?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-light border rounded-2 py-0 px-2" title="Delete Entry">
+                                        <i class="bi bi-trash3 text-danger" style="font-size: 0.75rem;"></i>
+                                    </button>
+                                </form>
+                            @endcan
+                        @else
+                            <span class="badge bg-light text-muted border" style="font-size: 0.64rem;">Sale Linked</span>
+                        @endif
+                    </div>
+
+                    <!-- Notes & Bike Model -->
+                    <div class="fw-semibold text-dark mb-1" style="font-size: 0.84rem;">
+                        {{ $tx->notes ?: ($tx->payment_method ?: '—') }}
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                        @if ($modelName)
+                            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill" style="font-size: 0.68rem;">
+                                <i class="bi bi-bicycle me-1"></i>{{ $modelName }}
+                            </span>
+                        @endif
+                        @if ($tx->reference_no)
+                            <small class="text-muted" style="font-size: 0.7rem;">Ref: {{ $tx->reference_no }}</small>
+                        @endif
+                    </div>
+
+                    <!-- Credit (Left) & Debit (Right) Boxes -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <div class="rounded-3 p-2 h-100 border {{ $isCredit ? 'bg-success bg-opacity-10 border-success border-opacity-25' : 'bg-light' }}">
+                                <div class="text-muted fw-semibold" style="font-size: 0.65rem;">CREDIT (+)</div>
+                                <div class="fw-bold {{ $isCredit ? 'text-success' : 'text-muted' }}" style="font-size: 0.86rem;">
+                                    {{ $isCredit ? 'PKR '.number_format((float) $tx->amount, 0) : '—' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="rounded-3 p-2 h-100 border {{ ! $isCredit ? 'bg-danger bg-opacity-10 border-danger border-opacity-25' : 'bg-light' }}">
+                                <div class="text-muted fw-semibold" style="font-size: 0.65rem;">DEBIT (-)</div>
+                                <div class="fw-bold {{ ! $isCredit ? 'text-danger' : 'text-muted' }}" style="font-size: 0.86rem;">
+                                    {{ ! $isCredit ? 'PKR '.number_format((float) $tx->amount, 0) : '—' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Running Balance Footer -->
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                        <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Running Balance</span>
+                        @if ($bal > 0)
+                            <span class="fw-bold text-success" style="font-size: 0.82rem;">+ PKR {{ number_format($bal, 0) }} (Adv)</span>
+                        @elseif ($bal < 0)
+                            <span class="fw-bold text-danger" style="font-size: 0.82rem;">- PKR {{ number_format(abs($bal), 0) }} (Udhar)</span>
+                        @else
+                            <span class="fw-bold text-dark" style="font-size: 0.82rem;">PKR 0</span>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="vip-card p-4 text-center text-muted small">
+                    No khata entries found for this customer yet.
+                </div>
+            @endforelse
         </div>
     </div>
 @endsection
@@ -192,6 +292,14 @@
                     search: "_INPUT_",
                     searchPlaceholder: "Search khata..."
                 }
+            });
+
+            document.getElementById('mobileKhataSearch')?.addEventListener('input', function () {
+                const q = (this.value || '').trim().toLowerCase();
+                document.querySelectorAll('.mobile-khata-card').forEach(function (card) {
+                    const hay = card.dataset.search || '';
+                    card.classList.toggle('d-none', q !== '' && !hay.includes(q));
+                });
             });
         });
     </script>
