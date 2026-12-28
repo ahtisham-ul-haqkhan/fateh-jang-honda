@@ -6,7 +6,6 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
     <style>
         .dataTables_wrapper .dataTables_filter input,
         .dataTables_wrapper .dataTables_length select {
@@ -25,10 +24,8 @@
         .page-link {
             color: #1E293B;
         }
-        table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before,
-        table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before {
-            background-color: var(--honda-red);
-            border-color: var(--honda-red);
+        .dataTables_scrollBody {
+            -webkit-overflow-scrolling: touch;
         }
     </style>
 @endpush
@@ -74,7 +71,7 @@
 
     <!-- Parts Catalog DataTable Card -->
     <div class="vip-card p-2 p-sm-3">
-        <table id="sparePartsTable" class="table table-hover align-middle w-100 mb-0 dt-responsive nowrap">
+        <table id="sparePartsTable" class="table table-hover align-middle w-100 mb-0 text-nowrap">
             <thead>
                 <tr>
                     <th data-priority="1">#</th>
@@ -96,9 +93,18 @@
                         </td>
                         <td class="fw-semibold text-dark">{{ $part->name }}</td>
                         <td>
-                            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-2 py-1">
-                                {{ $part->bikeModel?->name ?? '—' }}
-                            </span>
+                            @if ($part->bikeModel)
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    @if ($part->bikeModel->image_url)
+                                        <img src="{{ $part->bikeModel->image_url }}" alt="{{ $part->bikeModel->name }}" class="rounded border bg-light" style="width: 28px; height: 22px; object-fit: contain; padding: 1px;">
+                                    @endif
+                                    <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-2 py-1">
+                                        {{ $part->bikeModel->name }}
+                                    </span>
+                                </div>
+                            @else
+                                <span class="text-muted">—</span>
+                            @endif
                         </td>
                         <td class="text-muted">{{ $part->category ?: '—' }}</td>
                         <td class="fw-semibold text-dark">PKR {{ number_format((float) $part->unit_price, 0) }}</td>
@@ -132,12 +138,10 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
     <script>
         $(document).ready(function () {
             $('#sparePartsTable').DataTable({
-                responsive: true,
+                scrollX: true,
                 autoWidth: false,
                 pageLength: 10,
                 lengthMenu: [10, 25, 50, 100],

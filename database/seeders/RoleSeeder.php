@@ -61,6 +61,12 @@ class RoleSeeder extends Seeder
                 'description' => 'Handles point-of-sale counter billing, spare parts invoices, and daily cash receipts.',
                 'is_active' => true,
             ],
+            [
+                'name' => 'Mechanic',
+                'slug' => 'mechanic',
+                'description' => 'Handles workshop bike repairs, tuning, and labor/mazdoori jobs.',
+                'is_active' => true,
+            ],
         ];
 
         foreach ($roles as $role) {

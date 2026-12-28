@@ -132,6 +132,27 @@
         </div>
     </div>
 
+    <!-- Parts Buy & Sell Month-wise Graph -->
+    <div class="row g-2 g-md-3 mb-3">
+        <div class="col-12">
+            <div class="vip-card p-3">
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-2">
+                    <div>
+                        <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Spare Parts Buy &amp; Sell (Month-wise)</h3>
+                        <small class="text-muted" style="font-size: 0.72rem;">Monthly parts purchased (Stock In) vs parts sold (Stock Out)</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-2 py-1" style="font-size: 0.68rem;">Buy: 1,840 Qty</span>
+                        <span class="badge bg-honda-soft rounded-pill px-2 py-1" style="font-size: 0.68rem;">Sell: 1,515 Qty</span>
+                    </div>
+                </div>
+                <div style="position: relative; height: 250px;">
+                    <canvas id="partsBuySellChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Middle Row: Model Stock + Today's Service Queue -->
     <div class="row g-2 g-md-3 mb-3">
         <div class="col-12 col-lg-7">
@@ -395,6 +416,55 @@
                             legend: {
                                 position: 'bottom',
                                 labels: { boxWidth: 10, padding: 12, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const partsCtx = document.getElementById('partsBuySellChart');
+            if (partsCtx) {
+                new Chart(partsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [
+                            {
+                                label: 'Parts Purchased (Buy)',
+                                data: [260, 310, 290, 330, 310, 340],
+                                backgroundColor: '#1E293B',
+                                borderRadius: 6,
+                                barPercentage: 0.65,
+                                categoryPercentage: 0.55
+                            },
+                            {
+                                label: 'Parts Sold (Sell)',
+                                data: [215, 250, 240, 275, 260, 275],
+                                backgroundColor: '#CC0000',
+                                borderRadius: 6,
+                                barPercentage: 0.65,
+                                categoryPercentage: 0.55
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { boxWidth: 12, font: { size: 11 } }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#F1F5F9' },
+                                ticks: { font: { size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 11 } }
                             }
                         }
                     }

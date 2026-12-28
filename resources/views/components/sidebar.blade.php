@@ -56,6 +56,12 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('pos.*') ? 'active' : '' }}" href="{{ route('pos.index') }}">
+                    <i class="bi bi-upc-scan"></i>
+                    <span>POS Terminal</span>
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('spare-parts.*') ? 'active' : '' }}" href="{{ route('spare-parts.index') }}">
                     <i class="bi bi-box-seam"></i>
                     <span>Parts Catalog</span>

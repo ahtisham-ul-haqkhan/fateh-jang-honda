@@ -38,6 +38,11 @@
 
         <!-- Right: Quick Actions & Profile -->
         <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('pos.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;">
+                <i class="bi bi-upc-scan"></i>
+                <span class="d-none d-sm-inline">POS</span>
+            </a>
+
             <a href="{{ route('users.create') }}" class="btn btn-honda btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;">
                 <i class="bi bi-person-plus"></i>
                 <span class="d-none d-sm-inline">Add User</span>

@@ -74,7 +74,7 @@
 
     <!-- Users DataTable Card -->
     <div class="vip-card p-2 p-sm-3">
-        <table id="usersTable" class="table table-hover align-middle w-100 mb-0 dt-responsive nowrap">
+        <table id="usersTable" class="table table-hover align-middle w-100 mb-0 text-nowrap">
             <thead>
                 <tr>
                     <th data-priority="1">#</th>
@@ -130,12 +130,10 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
     <script>
         $(document).ready(function () {
             $('#usersTable').DataTable({
-                responsive: true,
+                scrollX: true,
                 autoWidth: false,
                 pageLength: 10,
                 lengthMenu: [5, 10, 25, 50],

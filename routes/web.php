@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BikeModelController;
+use App\Http\Controllers\PosController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SparePartController;
 use App\Http\Controllers\UserController;
@@ -21,6 +22,7 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::resource('users', UserController::class)->except(['show']);
     Route::resource('bike-models', BikeModelController::class)->except(['show']);
     Route::resource('spare-parts', SparePartController::class)->except(['show']);
+    Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

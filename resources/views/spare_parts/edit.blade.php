@@ -44,7 +44,7 @@
                     >
                         <option value="">Select Bike Model...</option>
                         @foreach ($bikeModels as $model)
-                            <option value="{{ $model->id }}" @selected((string) old('bike_model_id', $sparePart->bike_model_id) === (string) $model->id)>
+                            <option value="{{ $model->id }}" data-image="{{ $model->image_url }}" @selected((string) old('bike_model_id', $sparePart->bike_model_id) === (string) $model->id)>
                                 {{ $model->name }}
                             </option>
                         @endforeach
@@ -144,11 +144,29 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         $(function () {
+            function formatBikeModel(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                const img = $(state.element).data('image');
+                if (!img) {
+                    return state.text;
+                }
+                return $(
+                    '<span class="d-inline-flex align-items-center gap-2">' +
+                        '<img src="' + img + '" alt="" class="rounded border bg-light" style="width: 26px; height: 20px; object-fit: contain; padding: 1px;">' +
+                        '<span>' + state.text + '</span>' +
+                    '</span>'
+                );
+            }
+
             $('.select2-model').select2({
                 theme: 'bootstrap-5',
                 placeholder: 'Search & select bike model...',
                 allowClear: true,
-                width: '100%'
+                width: '100%',
+                templateResult: formatBikeModel,
+                templateSelection: formatBikeModel
             });
         });
     </script>
