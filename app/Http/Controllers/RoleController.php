@@ -58,6 +58,8 @@ class RoleController extends Controller
      */
     public function edit(Role $role): View
     {
+        abort_if($role->slug === 'super-admin', 404);
+
         return view('roles.edit', compact('role'));
     }
 
@@ -66,6 +68,8 @@ class RoleController extends Controller
      */
     public function update(Request $request, Role $role): RedirectResponse
     {
+        abort_if($role->slug === 'super-admin', 404);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('roles', 'name')->ignore($role->id)],
         ]);
@@ -85,6 +89,8 @@ class RoleController extends Controller
      */
     public function destroy(Role $role): RedirectResponse
     {
+        abort_if($role->slug === 'super-admin', 404);
+
         $this->roleService->deleteRole($role);
 
         return redirect()

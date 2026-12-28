@@ -80,6 +80,8 @@ class UserController extends Controller
      */
     public function edit(User $user): View
     {
+        abort_if($user->role?->slug === 'super-admin', 404);
+
         $roles = $this->userService->getActiveRoles();
 
         return view('users.edit', compact('user', 'roles'));
@@ -90,6 +92,8 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
+        abort_if($user->role?->slug === 'super-admin', 404);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
@@ -126,6 +130,8 @@ class UserController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
+        abort_if($user->role?->slug === 'super-admin', 404);
+
         $this->userService->deleteUser($user);
 
         return redirect()

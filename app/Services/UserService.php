@@ -15,7 +15,10 @@ class UserService
      */
     public function listUsers(?string $roleId = null, ?string $status = 'all'): Collection
     {
-        $query = User::query()->with('role')->latest();
+        $query = User::query()
+            ->with('role')
+            ->whereDoesntHave('role', fn ($q) => $q->where('slug', 'super-admin'))
+            ->latest();
 
         if ($roleId !== null && $roleId !== '' && $roleId !== 'all') {
             $query->where('role_id', (int) $roleId);
@@ -37,7 +40,11 @@ class UserService
      */
     public function getActiveRoles(): Collection
     {
-        return Role::query()->where('is_active', true)->orderBy('name')->get();
+        return Role::query()
+            ->where('is_active', true)
+            ->where('slug', '!=', 'super-admin')
+            ->orderBy('name')
+            ->get();
     }
 
     /**

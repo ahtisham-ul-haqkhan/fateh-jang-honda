@@ -15,7 +15,9 @@ class RoleService
      */
     public function listRoles(?string $status = 'all'): Collection
     {
-        $query = Role::query()->latest();
+        $query = Role::query()
+            ->where('slug', '!=', 'super-admin')
+            ->latest();
 
         if ($status === 'active') {
             $query->where('is_active', true);

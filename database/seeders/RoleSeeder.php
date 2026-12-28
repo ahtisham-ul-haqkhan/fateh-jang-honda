@@ -20,6 +20,12 @@ class RoleSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'name' => 'Admin',
+                'slug' => 'admin',
+                'description' => 'Administrative access to manage showroom staff, roles, and daily operations.',
+                'is_active' => true,
+            ],
+            [
                 'name' => 'Showroom Manager',
                 'slug' => 'showroom-manager',
                 'description' => 'Oversees daily motorcycle sales, inventory allocation, and staff performance.',
