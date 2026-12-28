@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BikeModelController;
+use App\Http\Controllers\BikeSaleController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerLedgerController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SparePartController;
@@ -62,6 +64,18 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->middleware('can:customers.edit')->name('customers.edit');
     Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.edit')->name('customers.update');
     Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:customers.delete')->name('customers.destroy');
+
+    // Bike Sales
+    Route::get('/bike-sales', [BikeSaleController::class, 'index'])->middleware('can:bike-sales.view')->name('bike-sales.index');
+    Route::get('/bike-sales/create', [BikeSaleController::class, 'create'])->middleware('can:bike-sales.create')->name('bike-sales.create');
+    Route::post('/bike-sales', [BikeSaleController::class, 'store'])->middleware('can:bike-sales.create')->name('bike-sales.store');
+    Route::delete('/bike-sales/{bike_sale}', [BikeSaleController::class, 'destroy'])->middleware('can:bike-sales.delete')->name('bike-sales.destroy');
+
+    // Customer Khata / Ledger
+    Route::get('/customer-ledger', [CustomerLedgerController::class, 'index'])->middleware('can:customer-ledger.view')->name('customer-ledger.index');
+    Route::get('/customers/{customer}/ledger', [CustomerLedgerController::class, 'show'])->middleware('can:customer-ledger.view')->name('customer-ledger.show');
+    Route::post('/customers/{customer}/ledger', [CustomerLedgerController::class, 'storeTransaction'])->middleware('can:customer-ledger.create')->name('customer-ledger.store');
+    Route::delete('/customer-transactions/{transaction}', [CustomerLedgerController::class, 'destroyTransaction'])->middleware('can:customer-ledger.delete')->name('customer-ledger.destroy');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

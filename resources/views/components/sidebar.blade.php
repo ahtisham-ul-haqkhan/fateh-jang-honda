@@ -22,7 +22,7 @@
 
     <!-- Navigation Links -->
     <div class="sidebar-nav flex-grow-1 overflow-y-auto px-2 py-3">
-        @if (auth()->user()?->can('dashboard.view') || auth()->user()?->can('bike-models.view') || auth()->user()?->can('customers.view'))
+        @if (auth()->user()?->can('dashboard.view') || auth()->user()?->can('bike-models.view') || auth()->user()?->can('bike-sales.view') || auth()->user()?->can('customers.view') || auth()->user()?->can('customer-ledger.view'))
             <div class="nav-section-label">MAIN MENU</div>
             <ul class="nav flex-column gap-1 mb-3">
                 @can('dashboard.view')
@@ -43,11 +43,29 @@
                     </li>
                 @endcan
 
+                @can('bike-sales.view')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('bike-sales.*') ? 'active' : '' }}" href="{{ route('bike-sales.index') }}">
+                            <i class="bi bi-receipt-cutoff"></i>
+                            <span>Bike Sales</span>
+                        </a>
+                    </li>
+                @endcan
+
                 @can('customers.view')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
                             <i class="bi bi-person-lines-fill"></i>
                             <span>Customers</span>
+                        </a>
+                    </li>
+                @endcan
+
+                @can('customer-ledger.view')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('customer-ledger.*') ? 'active' : '' }}" href="{{ route('customer-ledger.index') }}">
+                            <i class="bi bi-journal-text"></i>
+                            <span>Customer Khata</span>
                         </a>
                     </li>
                 @endcan
