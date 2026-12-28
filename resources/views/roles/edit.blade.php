@@ -5,85 +5,56 @@
 @section('page-subtitle', 'Update showroom role details and status')
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-7">
-            <div class="vip-card p-3 p-md-4">
-                <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
-                    <h2 class="h6 fw-bold mb-0">Edit Role: {{ $role->name }}</h2>
-                    <a href="{{ route('roles.index') }}" class="btn btn-light btn-sm border rounded-2">
-                        <i class="bi bi-arrow-left me-1"></i>Back
-                    </a>
+    <div class="vip-card p-3 p-md-4 w-100">
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+            <h2 class="h6 fw-bold mb-0">Edit Role: {{ $role->name }}</h2>
+            <a href="{{ route('roles.index') }}" class="btn btn-light btn-sm border rounded-2">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+
+        <form action="{{ route('roles.update', $role) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-8">
+                    <label for="name" class="form-label small fw-semibold">Role Name <span class="text-danger">*</span></label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ old('name', $role->name) }}"
+                        class="form-control form-control-sm @error('name') is-invalid @enderror"
+                        required
+                    >
+                    @error('name')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <form action="{{ route('roles.update', $role) }}" method="POST">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="mb-3">
-                        <label for="name" class="form-label small fw-semibold">Role Name <span class="text-danger">*</span></label>
+                <div class="col-12 col-md-4 pb-1">
+                    <div class="form-check form-switch">
                         <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            value="{{ old('name', $role->name) }}"
-                            class="form-control form-control-sm @error('name') is-invalid @enderror"
-                            required
+                            class="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            id="is_active"
+                            name="is_active"
+                            value="1"
+                            @checked(old('is_active', $role->is_active))
                         >
-                        @error('name')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <label class="form-check-label small fw-semibold" for="is_active">Active Role</label>
                     </div>
-
-                    <div class="mb-3">
-                        <label for="slug" class="form-label small fw-semibold">Slug</label>
-                        <input
-                            type="text"
-                            id="slug"
-                            name="slug"
-                            value="{{ old('slug', $role->slug) }}"
-                            class="form-control form-control-sm @error('slug') is-invalid @enderror"
-                        >
-                        @error('slug')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="description" class="form-label small fw-semibold">Description</label>
-                        <textarea
-                            id="description"
-                            name="description"
-                            rows="3"
-                            class="form-control form-control-sm @error('description') is-invalid @enderror"
-                        >{{ old('description', $role->description) }}</textarea>
-                        @error('description')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <div class="form-check form-switch">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                role="switch"
-                                id="is_active"
-                                name="is_active"
-                                value="1"
-                                @checked(old('is_active', $role->is_active))
-                            >
-                            <label class="form-check-label small fw-semibold" for="is_active">Active Role</label>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-end gap-2">
-                        <a href="{{ route('roles.index') }}" class="btn btn-light btn-sm border rounded-2 px-3">Cancel</a>
-                        <button type="submit" class="btn btn-honda btn-sm rounded-2 px-4 fw-semibold">
-                            <i class="bi bi-check-lg me-1"></i>Update Role
-                        </button>
-                    </div>
-                </form>
+                </div>
             </div>
-        </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a href="{{ route('roles.index') }}" class="btn btn-light btn-sm border rounded-2 px-3">Cancel</a>
+                <button type="submit" class="btn btn-honda btn-sm rounded-2 px-4 fw-semibold">
+                    <i class="bi bi-check-lg me-1"></i>Update Role
+                </button>
+            </div>
+        </form>
     </div>
 @endsection
