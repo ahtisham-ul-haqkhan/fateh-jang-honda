@@ -1,12 +1,22 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('dashboard');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+});
 
-Route::resource('roles', RoleController::class)->except(['show']);
-Route::resource('users', UserController::class)->except(['show']);
+Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
+    Route::get('/', function () {
+        return view('welcome');
+    })->name('dashboard');
+
+    Route::resource('roles', RoleController::class)->except(['show']);
+    Route::resource('users', UserController::class)->except(['show']);
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});

@@ -44,6 +44,14 @@
             </a>
 
             <!-- Profile Dropdown -->
+            @php
+                $authUser = auth()->user();
+                $initials = collect(explode(' ', trim($authUser?->name ?? 'FJ')))
+                    ->filter()
+                    ->take(2)
+                    ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+                    ->implode('');
+            @endphp
             <div class="dropdown">
                 <button
                     class="btn btn-light btn-sm border d-flex align-items-center gap-2 rounded-2 py-1 px-2"
@@ -52,11 +60,11 @@
                     aria-expanded="false"
                 >
                     <span class="avatar-circle bg-dark text-white fw-bold d-inline-flex align-items-center justify-content-center">
-                        FJ
+                        {{ $initials ?: 'FJ' }}
                     </span>
                     <span class="d-none d-xl-block text-start lh-1">
-                        <span class="d-block fw-semibold text-dark" style="font-size: 0.76rem;">Manager</span>
-                        <span class="text-muted" style="font-size: 0.64rem;">Admin</span>
+                        <span class="d-block fw-semibold text-dark" style="font-size: 0.76rem;">{{ $authUser?->name ?? 'Manager' }}</span>
+                        <span class="text-muted" style="font-size: 0.64rem;">{{ $authUser?->role?->name ?? 'Staff' }}</span>
                     </span>
                     <i class="bi bi-chevron-down text-muted d-none d-sm-inline" style="font-size: 0.7rem;"></i>
                 </button>
@@ -65,7 +73,14 @@
                     <li><a class="dropdown-item small py-1" href="{{ route('users.index') }}"><i class="bi bi-people me-2"></i>Users</a></li>
                     <li><a class="dropdown-item small py-1" href="{{ route('roles.index') }}"><i class="bi bi-person-badge me-2"></i>Roles</a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item small py-1 text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="dropdown-item small py-1 text-danger">
+                                <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                            </button>
+                        </form>
+                    </li>
                 </ul>
             </div>
         </div>

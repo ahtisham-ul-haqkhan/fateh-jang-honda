@@ -435,6 +435,12 @@
 
             document.getElementById('desktopSidebarToggle')?.addEventListener('click', toggleDesktopSidebar);
             document.getElementById('desktopSidebarCloseBtn')?.addEventListener('click', toggleDesktopSidebar);
+
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    window.location.reload();
+                }
+            });
         })();
     </script>
     @stack('scripts')

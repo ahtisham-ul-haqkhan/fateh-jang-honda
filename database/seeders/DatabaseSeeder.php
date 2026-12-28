@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -19,11 +20,16 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
         ]);
 
-        User::query()->firstOrCreate(
-            ['email' => 'test@example.com'],
+        $superAdminRole = Role::where('slug', 'super-admin')->first();
+
+        User::query()->updateOrCreate(
+            ['email' => 'admin@fatehjanghonda.pk'],
             [
-                'name' => 'Test User',
-                'password' => bcrypt('password'),
+                'name' => 'Showroom Admin',
+                'phone' => '0300-0000000',
+                'role_id' => $superAdminRole?->id,
+                'is_active' => true,
+                'password' => 'Honda@123',
             ]
         );
     }
