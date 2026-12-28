@@ -56,9 +56,9 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="{{ route('dashboard') }}#parts">
+                <a class="nav-link {{ request()->routeIs('spare-parts.*') ? 'active' : '' }}" href="{{ route('spare-parts.index') }}">
                     <i class="bi bi-box-seam"></i>
-                    <span>Genuine Parts</span>
+                    <span>Parts Catalog</span>
                 </a>
             </li>
         </ul>

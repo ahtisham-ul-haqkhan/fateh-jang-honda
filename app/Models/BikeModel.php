@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BikeModel extends Model
@@ -52,5 +53,13 @@ class BikeModel extends Model
         }
 
         return asset($this->image);
+    }
+
+    /**
+     * Get spare parts associated with this bike model.
+     */
+    public function spareParts(): HasMany
+    {
+        return $this->hasMany(SparePart::class);
     }
 }
