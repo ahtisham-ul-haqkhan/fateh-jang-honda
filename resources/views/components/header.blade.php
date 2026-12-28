@@ -51,9 +51,6 @@
                     <span class="d-none d-sm-inline">Add User</span>
                 </a>
             @endcan
-                <i class="bi bi-person-plus"></i>
-                <span class="d-none d-sm-inline">Add User</span>
-            </a>
 
             <!-- Profile Dropdown -->
             @php

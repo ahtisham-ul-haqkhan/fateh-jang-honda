@@ -41,7 +41,8 @@
     </div>
 
     <div class="vip-card p-2 p-sm-3">
-        <table id="bikeSalesTable" class="table table-hover align-middle w-100 mb-0 text-nowrap">
+        <div class="table-responsive">
+            <table id="bikeSalesTable" class="table table-hover align-middle w-100 mb-0 text-nowrap">
             <thead>
                 <tr>
                     <th>#</th>
@@ -114,6 +115,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     </div>
 @endsection
 
@@ -124,7 +126,6 @@
     <script>
         $(document).ready(function () {
             $('#bikeSalesTable').DataTable({
-                scrollX: true,
                 autoWidth: false,
                 pageLength: 10,
                 lengthMenu: [10, 25, 50],

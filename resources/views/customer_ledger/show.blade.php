@@ -6,8 +6,6 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
     <style>
         .dataTables_wrapper .dataTables_filter input,
         .dataTables_wrapper .dataTables_length select {
@@ -25,15 +23,6 @@
         }
         .page-link { color: #1E293B; }
         .dataTables_scrollBody { -webkit-overflow-scrolling: touch; }
-        .select2-container--bootstrap-5 .select2-selection {
-            min-height: 31px;
-            padding: 0.18rem 0.5rem;
-            font-size: 0.85rem;
-            border-radius: 0.25rem;
-        }
-        .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
-            line-height: 1.5;
-        }
     </style>
 @endpush
 
@@ -53,7 +42,7 @@
                             @endif
                         </div>
                     </div>
-                    <a href="{{ route('customer-ledger.index') }}" class="btn btn-light btn-sm border rounded-2">
+                    <a href="{{ route('customer-ledger.index') }}" class="btn btn-light btn-sm border rounded-2" title="Back to Khata List">
                         <i class="bi bi-arrow-left"></i>
                     </a>
                 </div>
@@ -85,82 +74,29 @@
         </div>
     </div>
 
-    <!-- Quick Entry Card: Advance / Payment / Refund + New Bike Sale -->
-    @can('customer-ledger.create')
-        <div class="vip-card p-3 mb-3">
-            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 border-bottom pb-2 mb-3">
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-cash-coin text-honda me-1"></i>Add Payment / Advance / Refund</h2>
-                @can('bike-sales.create')
-                    <a href="{{ route('bike-sales.create', ['customer_id' => $customer->id]) }}" class="btn btn-dark btn-sm rounded-2 px-3 fw-semibold" style="font-size: 0.75rem;">
-                        <i class="bi bi-bicycle me-1"></i> Sale Bike to {{ $customer->name }}
+    <!-- Action Bar -->
+    @if (auth()->user()?->can('bike-sales.create') || auth()->user()?->can('customer-ledger.create'))
+        <div class="vip-card p-2 p-sm-3 mb-3">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                <div class="small text-muted">
+                    Record an <strong>Advance</strong>, <strong>Bike Sale</strong>, <strong>Payment Received</strong>, or <strong>Cash Refund</strong> from one screen.
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('bike-sales.create', ['customer_id' => $customer->id, 'mode' => 'advance']) }}" class="btn btn-outline-success btn-sm rounded-2 fw-semibold">
+                        <i class="bi bi-wallet2 me-1"></i> Advance / Payment
                     </a>
-                @endcan
+                    <a href="{{ route('bike-sales.create', ['customer_id' => $customer->id, 'mode' => 'sale']) }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold">
+                        <i class="bi bi-bicycle me-1"></i> New Bike Sale / Entry
+                    </a>
+                </div>
             </div>
-
-            <form action="{{ route('customer-ledger.store', $customer) }}" method="POST" class="row g-2 align-items-end">
-                @csrf
-
-                <div class="col-6 col-md-2">
-                    <label for="type" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.7rem;">ENTRY TYPE *</label>
-                    <select id="type" name="type" class="form-select form-select-sm bg-light" required>
-                        <option value="credit" @selected(old('type') === 'credit')>Payment / Advance (+ Credit)</option>
-                        <option value="refund" @selected(old('type') === 'refund')>Cash Refund (- Return)</option>
-                    </select>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <label for="bike_model_id" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.7rem;">BIKE MODEL <span class="text-danger">*</span></label>
-                    <select id="bike_model_id" name="bike_model_id" class="form-select form-select-sm bg-light select2-ledger-model @error('bike_model_id') is-invalid @enderror" required>
-                        <option value="">Select Bike Model...</option>
-                        @foreach ($bikeModels as $model)
-                            <option value="{{ $model->id }}" data-image="{{ $model->image_url }}" @selected((string) old('bike_model_id') === (string) $model->id)>
-                                {{ $model->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="col-6 col-md-2">
-                    <label for="amount" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.7rem;">AMOUNT (PKR) *</label>
-                    <input type="number" step="0.01" min="1" id="amount" name="amount" value="{{ old('amount') }}" class="form-control form-control-sm @error('amount') is-invalid @enderror" placeholder="e.g. 20000" required>
-                </div>
-
-                <div class="col-6 col-md-2">
-                    <label for="transaction_date" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.7rem;">DATE *</label>
-                    <input type="date" id="transaction_date" name="transaction_date" value="{{ old('transaction_date', date('Y-m-d')) }}" class="form-control form-control-sm" required>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <label for="payment_method" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.7rem;">METHOD</label>
-                    <select id="payment_method" name="payment_method" class="form-select form-select-sm bg-light">
-                        @foreach (['Cash', 'Bank Transfer', 'JazzCash / Easypaisa', 'Cheque'] as $method)
-                            <option value="{{ $method }}">{{ $method }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <label for="reference_no" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.7rem;">DIARY / RECEIPT #</label>
-                    <input type="text" id="reference_no" name="reference_no" value="{{ old('reference_no') }}" class="form-control form-control-sm" placeholder="Optional">
-                </div>
-
-                <div class="col-12 col-md-7">
-                    <label for="notes" class="form-label mb-1 fw-semibold text-muted" style="font-size: 0.7rem;">NOTES</label>
-                    <input type="text" id="notes" name="notes" value="{{ old('notes') }}" class="form-control form-control-sm" placeholder="Notes (e.g. Advance for Honda CG 125 booking)">
-                </div>
-
-                <div class="col-12 col-md-2">
-                    <button type="submit" class="btn btn-honda btn-sm w-100 rounded-2 fw-semibold">
-                        <i class="bi bi-plus-lg me-1"></i>Save Entry
-                    </button>
-                </div>
-            </form>
         </div>
-    @endcan
+    @endif
 
     <!-- Full All-Time Khata Table -->
     <div class="vip-card p-2 p-sm-3">
-        <table id="customerKhataTable" class="table table-hover align-middle w-100 mb-0 text-nowrap">
+        <div class="table-responsive">
+            <table id="customerKhataTable" class="table table-hover align-middle w-100 mb-0 text-nowrap">
             <thead>
                 <tr>
                     <th>Date</th>
@@ -176,6 +112,7 @@
                 @foreach ($transactions as $tx)
                     @php
                         $bal = (float) $tx->running_balance;
+                        $modelName = $tx->bikeModel?->name ?? $tx->bikeSale?->bikeModel?->name;
                     @endphp
                     <tr>
                         <td class="text-muted">{{ $tx->transaction_date?->format('d M Y') }}</td>
@@ -190,9 +127,6 @@
                         </td>
                         <td>
                             <div class="fw-semibold text-dark">{{ $tx->notes ?: ($tx->payment_method ?: '—') }}</div>
-                            @php
-                                $modelName = $tx->bikeModel?->name ?? $tx->bikeSale?->bikeModel?->name;
-                            @endphp
                             <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
                                 @if ($modelName)
                                     <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill" style="font-size: 0.68rem;">
@@ -238,6 +172,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     </div>
 @endsection
 
@@ -245,43 +180,9 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         $(document).ready(function () {
-            function formatBikeOption(state) {
-                if (!state.id) return state.text;
-                const img = $(state.element).data('image');
-                if (!img) return state.text;
-                return $(
-                    '<span class="d-inline-flex align-items-center gap-2 py-1">' +
-                        '<img src="' + img + '" alt="" class="rounded border bg-white" style="width: 42px; height: 32px; object-fit: contain; padding: 2px;">' +
-                        '<span class="fw-semibold">' + state.text + '</span>' +
-                    '</span>'
-                );
-            }
-
-            function formatBikeSelection(state) {
-                if (!state.id) return state.text;
-                const img = $(state.element).data('image');
-                if (!img) return state.text;
-                return $(
-                    '<span class="d-inline-flex align-items-center gap-2">' +
-                        '<img src="' + img + '" alt="" class="rounded border bg-white" style="width: 26px; height: 20px; object-fit: contain; padding: 1px;">' +
-                        '<span>' + state.text + '</span>' +
-                    '</span>'
-                );
-            }
-
-            $('.select2-ledger-model').select2({
-                theme: 'bootstrap-5',
-                placeholder: 'Select Bike Model...',
-                width: '100%',
-                templateResult: formatBikeOption,
-                templateSelection: formatBikeSelection
-            });
-
             $('#customerKhataTable').DataTable({
-                scrollX: true,
                 autoWidth: false,
                 pageLength: 25,
                 lengthMenu: [10, 25, 50, 100],

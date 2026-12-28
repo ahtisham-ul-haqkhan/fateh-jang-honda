@@ -44,13 +44,35 @@ class BikeSaleService
     }
 
     /**
-     * Get active customers for selection.
+     * Get active customers with their live net balance and related bike model IDs.
      *
      * @return Collection<int, Customer>
      */
     public function getActiveCustomers(): Collection
     {
-        return Customer::query()->where('is_active', true)->orderBy('name')->get();
+        return Customer::query()
+            ->where('is_active', true)
+            ->with(['bikeSales:id,customer_id,bike_model_id', 'transactions:id,customer_id,bike_model_id'])
+            ->withSum(['transactions as total_credit' => fn ($q) => $q->where('type', 'credit')], 'amount')
+            ->withSum(['transactions as total_debit' => fn ($q) => $q->whereIn('type', ['debit', 'refund'])], 'amount')
+            ->orderBy('name')
+            ->get()
+            ->map(function (Customer $customer) {
+                $credit = (float) ($customer->total_credit ?? 0);
+                $debit = (float) ($customer->total_debit ?? 0);
+                $customer->setAttribute('net_balance', $credit - $debit);
+
+                $modelIds = $customer->bikeSales->pluck('bike_model_id')
+                    ->merge($customer->transactions->pluck('bike_model_id'))
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $customer->setAttribute('related_model_ids', $modelIds);
+
+                return $customer;
+            });
     }
 
     /**
@@ -96,6 +118,7 @@ class BikeSaleService
             CustomerTransaction::create([
                 'customer_id' => $sale->customer_id,
                 'bike_sale_id' => $sale->id,
+                'bike_model_id' => $sale->bike_model_id,
                 'transaction_date' => $sale->sale_date,
                 'type' => 'debit',
                 'amount' => $sale->sale_amount,
@@ -111,6 +134,7 @@ class BikeSaleService
                 CustomerTransaction::create([
                     'customer_id' => $sale->customer_id,
                     'bike_sale_id' => $sale->id,
+                    'bike_model_id' => $sale->bike_model_id,
                     'transaction_date' => $sale->sale_date,
                     'type' => 'credit',
                     'amount' => $initialPayment,
