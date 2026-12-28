@@ -59,11 +59,32 @@ class AuthController extends Controller
                 ->with('error', 'Your account is inactive. Please contact the administrator.');
         }
 
+        if (! $user->hasPermission('auth.login')) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withInput($request->only('email'))
+                ->with('error', 'Your role does not have Login Access. Please contact the administrator.');
+        }
+
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 
+        $landingRoute = match (true) {
+            $user->hasPermission('dashboard.view') => 'dashboard',
+            $user->hasPermission('pos.view') => 'pos.index',
+            $user->hasPermission('spare-parts.view') => 'spare-parts.index',
+            $user->hasPermission('customers.view') => 'customers.index',
+            $user->hasPermission('bike-models.view') => 'bike-models.index',
+            $user->hasPermission('users.view') => 'users.index',
+            $user->hasPermission('roles.view') => 'roles.index',
+            default => 'dashboard',
+        };
+
         return redirect()
-            ->intended(route('dashboard'))
+            ->intended(route($landingRoute))
             ->with('success', "Welcome back, {$user->name}!");
     }
 

@@ -31,7 +31,11 @@ class RoleController extends Controller
      */
     public function create(): View
     {
-        return view('roles.create');
+        $groupedPermissions = auth()->user()?->isSuperAdmin()
+            ? $this->roleService->getGroupedPermissions()
+            : collect();
+
+        return view('roles.create', compact('groupedPermissions'));
     }
 
     /**
@@ -41,12 +45,20 @@ class RoleController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', 'unique:roles,name'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['integer', 'exists:permissions,id'],
         ]);
 
-        $this->roleService->createRole([
+        $payload = [
             'name' => $validated['name'],
             'is_active' => $request->boolean('is_active'),
-        ]);
+        ];
+
+        if ($request->user()?->isSuperAdmin()) {
+            $payload['permissions'] = $validated['permissions'] ?? [];
+        }
+
+        $this->roleService->createRole($payload);
 
         return redirect()
             ->route('roles.index')
@@ -60,7 +72,11 @@ class RoleController extends Controller
     {
         abort_if($role->slug === 'super-admin', 404);
 
-        return view('roles.edit', compact('role'));
+        $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
+        $groupedPermissions = $isSuperAdmin ? $this->roleService->getGroupedPermissions() : collect();
+        $rolePermissionIds = $isSuperAdmin ? $role->permissions()->pluck('permissions.id')->all() : [];
+
+        return view('roles.edit', compact('role', 'groupedPermissions', 'rolePermissionIds'));
     }
 
     /**
@@ -72,12 +88,20 @@ class RoleController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('roles', 'name')->ignore($role->id)],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['integer', 'exists:permissions,id'],
         ]);
 
-        $this->roleService->updateRole($role, [
+        $payload = [
             'name' => $validated['name'],
             'is_active' => $request->boolean('is_active'),
-        ]);
+        ];
+
+        if ($request->user()?->isSuperAdmin()) {
+            $payload['permissions'] = $validated['permissions'] ?? [];
+        }
+
+        $this->roleService->updateRole($role, $payload);
 
         return redirect()
             ->route('roles.index')

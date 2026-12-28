@@ -16,14 +16,14 @@ class EnsureUserIsActive
     {
         $user = $request->user();
 
-        if (! $user || ! $user->is_active || ($user->role && ! $user->role->is_active)) {
+        if (! $user || ! $user->is_active || ($user->role && ! $user->role->is_active) || ! $user->hasPermission('auth.login')) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return redirect()
                 ->route('login')
-                ->with('error', 'Your account or assigned role is inactive. Please contact the administrator.');
+                ->with('error', 'Your account or role does not have Login Access. Please contact the administrator.');
         }
 
         return $next($request);

@@ -1,0 +1,78 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Permission;
+use App\Models\Role;
+use Illuminate\Database\Seeder;
+
+class PermissionSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $modules = [
+            'System Access' => ['login'],
+            'Dashboard' => ['view'],
+            'Bike Models' => ['view', 'create', 'edit', 'delete'],
+            'Parts Catalog' => ['view', 'create', 'edit', 'delete'],
+            'Customers' => ['view', 'create', 'edit', 'delete'],
+            'POS' => ['view'],
+            'Users' => ['view', 'create', 'edit', 'delete'],
+            'Roles' => ['view', 'create', 'edit', 'delete'],
+        ];
+
+        $prefixMap = [
+            'System Access' => 'auth',
+            'Dashboard' => 'dashboard',
+            'Bike Models' => 'bike-models',
+            'Parts Catalog' => 'spare-parts',
+            'Customers' => 'customers',
+            'POS' => 'pos',
+            'Users' => 'users',
+            'Roles' => 'roles',
+        ];
+
+        $allPermissionIds = [];
+
+        foreach ($modules as $module => $actions) {
+            $prefix = $prefixMap[$module];
+            foreach ($actions as $action) {
+                $label = $action === 'login' ? 'Login Access' : ucfirst($action).' '.$module;
+                $permission = Permission::updateOrCreate(
+                    ['slug' => "{$prefix}.{$action}"],
+                    [
+                        'module' => $module,
+                        'name' => $label,
+                    ]
+                );
+                $allPermissionIds[] = $permission->id;
+            }
+        }
+
+        $loginPermId = Permission::where('slug', 'auth.login')->value('id');
+
+        // Ensure Admin role has all permissions (including Login Access)
+        $adminRole = Role::where('slug', 'admin')->first();
+        if ($adminRole) {
+            if ($adminRole->permissions()->count() === 0) {
+                $adminRole->permissions()->sync($allPermissionIds);
+            } elseif ($loginPermId) {
+                $adminRole->permissions()->syncWithoutDetaching([$loginPermId]);
+            }
+        }
+
+        // Ensure POS role has default permissions (including Login Access)
+        $posRole = Role::where('slug', 'pos')->first();
+        if ($posRole) {
+            if ($posRole->permissions()->count() === 0) {
+                $posPermIds = Permission::whereIn('slug', ['auth.login', 'pos.view', 'spare-parts.view', 'customers.view', 'customers.create'])->pluck('id');
+                $posRole->permissions()->sync($posPermIds);
+            } elseif ($loginPermId) {
+                $posRole->permissions()->syncWithoutDetaching([$loginPermId]);
+            }
+        }
+    }
+}

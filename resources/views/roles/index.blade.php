@@ -54,11 +54,13 @@
                 </div>
             @endif
 
-            <div class="col-12 col-md-auto ms-md-auto">
-                <a href="{{ route('roles.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
-                    <i class="bi bi-plus-circle me-1"></i> Add Role
-                </a>
-            </div>
+            @can('roles.create')
+                <div class="col-12 col-md-auto ms-md-auto">
+                    <a href="{{ route('roles.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
+                        <i class="bi bi-plus-circle me-1"></i> Add Role
+                    </a>
+                </div>
+            @endcan
         </form>
     </div>
 
@@ -92,16 +94,20 @@
                         </td>
                         <td class="text-muted">{{ $role->created_at?->format('d M Y') }}</td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('roles.edit', $role) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit Role">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </a>
-                            <form action="{{ route('roles.destroy', $role) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this role?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Role">
-                                    <i class="bi bi-trash3 text-danger"></i>
-                                </button>
-                            </form>
+                            @can('roles.edit')
+                                <a href="{{ route('roles.edit', $role) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit Role">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </a>
+                            @endcan
+                            @can('roles.delete')
+                                <form action="{{ route('roles.destroy', $role) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this role?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Role">
+                                        <i class="bi bi-trash3 text-danger"></i>
+                                    </button>
+                                </form>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

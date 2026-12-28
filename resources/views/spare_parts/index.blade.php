@@ -61,11 +61,13 @@
                 </div>
             @endif
 
-            <div class="col-12 col-md-auto ms-md-auto">
-                <a href="{{ route('spare-parts.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
-                    <i class="bi bi-plus-circle me-1"></i> Add Part
-                </a>
-            </div>
+            @can('spare-parts.create')
+                <div class="col-12 col-md-auto ms-md-auto">
+                    <a href="{{ route('spare-parts.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
+                        <i class="bi bi-plus-circle me-1"></i> Add Part
+                    </a>
+                </div>
+            @endcan
         </form>
     </div>
 
@@ -116,16 +118,20 @@
                             @endif
                         </td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('spare-parts.edit', $part) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit Part">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </a>
-                            <form action="{{ route('spare-parts.destroy', $part) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this spare part?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Part">
-                                    <i class="bi bi-trash3 text-danger"></i>
-                                </button>
-                            </form>
+                            @can('spare-parts.edit')
+                                <a href="{{ route('spare-parts.edit', $part) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit Part">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </a>
+                            @endcan
+                            @can('spare-parts.delete')
+                                <form action="{{ route('spare-parts.destroy', $part) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this spare part?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Part">
+                                        <i class="bi bi-trash3 text-danger"></i>
+                                    </button>
+                                </form>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

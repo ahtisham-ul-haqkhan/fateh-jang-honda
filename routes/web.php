@@ -17,14 +17,51 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::get('/', function () {
         return view('welcome');
-    })->name('dashboard');
+    })->middleware('can:dashboard.view')->name('dashboard');
 
-    Route::resource('roles', RoleController::class)->except(['show']);
-    Route::resource('users', UserController::class)->except(['show']);
-    Route::resource('bike-models', BikeModelController::class)->except(['show']);
-    Route::resource('spare-parts', SparePartController::class)->except(['show']);
-    Route::resource('customers', CustomerController::class)->except(['show']);
-    Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+    Route::get('/pos', [PosController::class, 'index'])
+        ->middleware('can:pos.view')
+        ->name('pos.index');
+
+    // Roles
+    Route::get('/roles', [RoleController::class, 'index'])->middleware('can:roles.view')->name('roles.index');
+    Route::get('/roles/create', [RoleController::class, 'create'])->middleware('can:roles.create')->name('roles.create');
+    Route::post('/roles', [RoleController::class, 'store'])->middleware('can:roles.create')->name('roles.store');
+    Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->middleware('can:roles.edit')->name('roles.edit');
+    Route::put('/roles/{role}', [RoleController::class, 'update'])->middleware('can:roles.edit')->name('roles.update');
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->middleware('can:roles.delete')->name('roles.destroy');
+
+    // Users
+    Route::get('/users', [UserController::class, 'index'])->middleware('can:users.view')->name('users.index');
+    Route::get('/users/create', [UserController::class, 'create'])->middleware('can:users.create')->name('users.create');
+    Route::post('/users', [UserController::class, 'store'])->middleware('can:users.create')->name('users.store');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->middleware('can:users.edit')->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->middleware('can:users.edit')->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->middleware('can:users.delete')->name('users.destroy');
+
+    // Bike Models
+    Route::get('/bike-models', [BikeModelController::class, 'index'])->middleware('can:bike-models.view')->name('bike-models.index');
+    Route::get('/bike-models/create', [BikeModelController::class, 'create'])->middleware('can:bike-models.create')->name('bike-models.create');
+    Route::post('/bike-models', [BikeModelController::class, 'store'])->middleware('can:bike-models.create')->name('bike-models.store');
+    Route::get('/bike-models/{bike_model}/edit', [BikeModelController::class, 'edit'])->middleware('can:bike-models.edit')->name('bike-models.edit');
+    Route::put('/bike-models/{bike_model}', [BikeModelController::class, 'update'])->middleware('can:bike-models.edit')->name('bike-models.update');
+    Route::delete('/bike-models/{bike_model}', [BikeModelController::class, 'destroy'])->middleware('can:bike-models.delete')->name('bike-models.destroy');
+
+    // Spare Parts Catalog
+    Route::get('/spare-parts', [SparePartController::class, 'index'])->middleware('can:spare-parts.view')->name('spare-parts.index');
+    Route::get('/spare-parts/create', [SparePartController::class, 'create'])->middleware('can:spare-parts.create')->name('spare-parts.create');
+    Route::post('/spare-parts', [SparePartController::class, 'store'])->middleware('can:spare-parts.create')->name('spare-parts.store');
+    Route::get('/spare-parts/{spare_part}/edit', [SparePartController::class, 'edit'])->middleware('can:spare-parts.edit')->name('spare-parts.edit');
+    Route::put('/spare-parts/{spare_part}', [SparePartController::class, 'update'])->middleware('can:spare-parts.edit')->name('spare-parts.update');
+    Route::delete('/spare-parts/{spare_part}', [SparePartController::class, 'destroy'])->middleware('can:spare-parts.delete')->name('spare-parts.destroy');
+
+    // Customers
+    Route::get('/customers', [CustomerController::class, 'index'])->middleware('can:customers.view')->name('customers.index');
+    Route::get('/customers/create', [CustomerController::class, 'create'])->middleware('can:customers.create')->name('customers.create');
+    Route::post('/customers', [CustomerController::class, 'store'])->middleware('can:customers.create')->name('customers.store');
+    Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->middleware('can:customers.edit')->name('customers.edit');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.edit')->name('customers.update');
+    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:customers.delete')->name('customers.destroy');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

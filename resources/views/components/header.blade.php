@@ -38,12 +38,19 @@
 
         <!-- Right: Quick Actions & Profile -->
         <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('pos.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;">
-                <i class="bi bi-upc-scan"></i>
-                <span class="d-none d-sm-inline">POS</span>
-            </a>
+            @can('pos.view')
+                <a href="{{ route('pos.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;">
+                    <i class="bi bi-upc-scan"></i>
+                    <span class="d-none d-sm-inline">POS</span>
+                </a>
+            @endcan
 
-            <a href="{{ route('users.create') }}" class="btn btn-honda btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;">
+            @can('users.create')
+                <a href="{{ route('users.create') }}" class="btn btn-honda btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;">
+                    <i class="bi bi-person-plus"></i>
+                    <span class="d-none d-sm-inline">Add User</span>
+                </a>
+            @endcan
                 <i class="bi bi-person-plus"></i>
                 <span class="d-none d-sm-inline">Add User</span>
             </a>
@@ -74,9 +81,15 @@
                     <i class="bi bi-chevron-down text-muted d-none d-sm-inline" style="font-size: 0.7rem;"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
-                    <li><a class="dropdown-item small py-1" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                    <li><a class="dropdown-item small py-1" href="{{ route('users.index') }}"><i class="bi bi-people me-2"></i>Users</a></li>
-                    <li><a class="dropdown-item small py-1" href="{{ route('roles.index') }}"><i class="bi bi-person-badge me-2"></i>Roles</a></li>
+                    @can('dashboard.view')
+                        <li><a class="dropdown-item small py-1" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                    @endcan
+                    @can('users.view')
+                        <li><a class="dropdown-item small py-1" href="{{ route('users.index') }}"><i class="bi bi-people me-2"></i>Users</a></li>
+                    @endcan
+                    @can('roles.view')
+                        <li><a class="dropdown-item small py-1" href="{{ route('roles.index') }}"><i class="bi bi-person-badge me-2"></i>Roles</a></li>
+                    @endcan
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST">

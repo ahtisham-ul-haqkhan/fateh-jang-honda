@@ -28,6 +28,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Determine if the user holds the hidden Super Admin role.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role?->slug === 'super-admin';
+    }
+
+    /**
+     * Determine if the user has a given permission slug through their role.
+     */
+    public function hasPermission(string $permissionSlug): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        if (! $this->role || ! $this->role->is_active) {
+            return false;
+        }
+
+        return $this->role->permissions()->where('slug', $permissionSlug)->exists();
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

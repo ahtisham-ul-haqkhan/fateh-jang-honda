@@ -2,14 +2,16 @@
 
 namespace App\Services;
 
+use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Str;
 
 class RoleService
 {
     /**
-     * Get non-trashed roles, optionally filtered by active status.
+     * Get non-trashed roles (excluding super-admin), optionally filtered by active status.
      *
      * @return Collection<int, Role>
      */
@@ -29,23 +31,42 @@ class RoleService
     }
 
     /**
-     * Create a new role with an auto-generated unique slug.
+     * Get all permissions grouped by module name.
      *
-     * @param  array{name: string, is_active?: bool}  $data
+     * @return SupportCollection<string, Collection<int, Permission>>
+     */
+    public function getGroupedPermissions(): SupportCollection
+    {
+        return Permission::query()
+            ->orderBy('id')
+            ->get()
+            ->groupBy('module');
+    }
+
+    /**
+     * Create a new role with an auto-generated unique slug and optional permissions.
+     *
+     * @param  array{name: string, is_active?: bool, permissions?: array<int, int|string>|null}  $data
      */
     public function createRole(array $data): Role
     {
-        return Role::create([
+        $role = Role::create([
             'name' => $data['name'],
             'slug' => $this->generateUniqueSlug($data['name']),
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
+
+        if (array_key_exists('permissions', $data) && is_array($data['permissions'])) {
+            $role->permissions()->sync($data['permissions']);
+        }
+
+        return $role;
     }
 
     /**
-     * Update an existing role and regenerate its unique slug.
+     * Update an existing role, regenerate its unique slug, and sync permissions if provided.
      *
-     * @param  array{name: string, is_active?: bool}  $data
+     * @param  array{name: string, is_active?: bool, permissions?: array<int, int|string>|null}  $data
      */
     public function updateRole(Role $role, array $data): Role
     {
@@ -54,6 +75,10 @@ class RoleService
             'slug' => $this->generateUniqueSlug($data['name'], $role->id),
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
+
+        if (array_key_exists('permissions', $data) && is_array($data['permissions'])) {
+            $role->permissions()->sync($data['permissions']);
+        }
 
         return $role;
     }

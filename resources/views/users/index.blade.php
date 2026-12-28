@@ -64,11 +64,13 @@
                 </div>
             @endif
 
-            <div class="col-12 col-md-auto ms-md-auto">
-                <a href="{{ route('users.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
-                    <i class="bi bi-person-plus me-1"></i> Add User
-                </a>
-            </div>
+            @can('users.create')
+                <div class="col-12 col-md-auto ms-md-auto">
+                    <a href="{{ route('users.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
+                        <i class="bi bi-person-plus me-1"></i> Add User
+                    </a>
+                </div>
+            @endcan
         </form>
     </div>
 
@@ -108,16 +110,20 @@
                             @endif
                         </td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit User">
-                                <i class="bi bi-pencil-square text-primary"></i>
-                            </a>
-                            <form action="{{ route('users.destroy', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this user?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete User">
-                                    <i class="bi bi-trash3 text-danger"></i>
-                                </button>
-                            </form>
+                            @can('users.edit')
+                                <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit User">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </a>
+                            @endcan
+                            @can('users.delete')
+                                <form action="{{ route('users.destroy', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this user?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete User">
+                                        <i class="bi bi-trash3 text-danger"></i>
+                                    </button>
+                                </form>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach
