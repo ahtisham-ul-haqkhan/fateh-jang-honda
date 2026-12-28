@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             BikeModelSeeder::class,
             SparePartSeeder::class,
+            CustomerSeeder::class,
         ]);
 
         $superAdminRole = Role::where('slug', 'super-admin')->first();

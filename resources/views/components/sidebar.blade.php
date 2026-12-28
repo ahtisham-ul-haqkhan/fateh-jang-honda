@@ -39,6 +39,12 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
+                    <i class="bi bi-person-lines-fill"></i>
+                    <span>Customers</span>
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="{{ route('dashboard') }}#sales">
                     <i class="bi bi-receipt-cutoff"></i>
                     <span>Sales &amp; Bookings</span>
