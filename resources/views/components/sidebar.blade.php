@@ -33,10 +33,9 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="{{ route('dashboard') }}#inventory">
+                <a class="nav-link {{ request()->routeIs('bike-models.*') ? 'active' : '' }}" href="{{ route('bike-models.index') }}">
                     <i class="bi bi-bicycle"></i>
-                    <span>Bike Inventory</span>
-                    <span class="badge bg-honda ms-auto rounded-pill" style="font-size: 0.64rem;">64</span>
+                    <span>Bike Models</span>
                 </a>
             </li>
             <li class="nav-item">

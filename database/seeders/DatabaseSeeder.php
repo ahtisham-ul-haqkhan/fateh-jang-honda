@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
+            BikeModelSeeder::class,
         ]);
 
         $superAdminRole = Role::where('slug', 'super-admin')->first();

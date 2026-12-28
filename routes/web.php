@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BikeModelController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,7 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
 
     Route::resource('roles', RoleController::class)->except(['show']);
     Route::resource('users', UserController::class)->except(['show']);
+    Route::resource('bike-models', BikeModelController::class)->except(['show']);
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
