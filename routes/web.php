@@ -6,6 +6,7 @@ use App\Http\Controllers\BikeSaleController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLedgerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\PosUdharController;
@@ -49,6 +50,10 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::delete('/pos/udhar/transactions/{transaction}', [PosUdharController::class, 'destroyTransaction'])
         ->middleware('can:pos.udhar')
         ->name('pos.udhar.destroy');
+
+    // Full Database SQL Backup (Super Admin only)
+    Route::get('/backup/database', [DatabaseBackupController::class, 'download'])
+        ->name('backup.database');
 
     // Reports
     Route::get('/reports/daily', [ReportController::class, 'daily'])

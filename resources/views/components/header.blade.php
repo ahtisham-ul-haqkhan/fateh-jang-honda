@@ -38,6 +38,13 @@
 
         <!-- Right: Quick Actions & Profile -->
         <div class="d-flex align-items-center gap-2">
+            @if (auth()->user()?->isSuperAdmin())
+                <a href="{{ route('backup.database') }}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;" title="Download Full Database SQL Backup">
+                    <i class="bi bi-database-down"></i>
+                    <span class="d-none d-md-inline">DB Backup</span>
+                </a>
+            @endif
+
             @can('pos.view')
                 <a href="{{ route('pos.index') }}" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1 px-2 px-sm-3 py-1 rounded-2 fw-semibold" style="font-size: 0.78rem;">
                     <i class="bi bi-upc-scan"></i>

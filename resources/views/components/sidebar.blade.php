@@ -65,7 +65,10 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('customer-ledger.*') ? 'active' : '' }}" href="{{ route('customer-ledger.index') }}">
                             <i class="bi bi-journal-text"></i>
-                            <span>Customer Khata</span>
+                            <span class="flex-grow-1">Customer Khata</span>
+                            @if (($khataUdharCount ?? 0) > 0)
+                                <span class="badge bg-honda rounded-pill px-2 py-0" style="font-size: 0.66rem;">{{ $khataUdharCount }}</span>
+                            @endif
                         </a>
                     </li>
                 @endcan
@@ -97,7 +100,10 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('pos.udhar.*') ? 'active' : '' }}" href="{{ route('pos.udhar.index') }}">
                             <i class="bi bi-wallet2"></i>
-                            <span>POS Udhar</span>
+                            <span class="flex-grow-1">POS Udhar</span>
+                            @if (($posUdharCount ?? 0) > 0)
+                                <span class="badge bg-honda rounded-pill px-2 py-0" style="font-size: 0.66rem;">{{ $posUdharCount }}</span>
+                            @endif
                         </a>
                     </li>
                 @endcan
