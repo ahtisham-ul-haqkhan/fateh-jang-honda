@@ -220,6 +220,11 @@
                         <i class="bi bi-receipt me-1"></i><span class="d-none d-sm-inline">POS Sales</span>
                     </a>
                 @endcan
+                @can('pos.udhar')
+                    <a href="{{ route('pos.udhar.index') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
+                        <i class="bi bi-wallet2 me-1"></i><span class="d-none d-sm-inline">POS Udhar</span>
+                    </a>
+                @endcan
                 @can('dashboard.view')
                     <a href="{{ route('dashboard') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
                         <i class="bi bi-grid me-1"></i><span class="d-none d-sm-inline">Dashboard</span>
@@ -362,6 +367,7 @@
                                         <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->phone }})</option>
                                     @endforeach
                                 </select>
+                                <div id="customerUdharBadgeDesktop" class="mt-1 d-none" style="font-size: 0.7rem;"></div>
                             </div>
                             <div class="col-7" id="walkinNoteWrapDesktop">
                                 <label for="walkinNameDesktop" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">WALK-IN NAME (OPTIONAL)</label>
@@ -467,6 +473,7 @@
                                 <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->phone }})</option>
                             @endforeach
                         </select>
+                        <div id="customerUdharBadgeMobile" class="mt-1 d-none" style="font-size: 0.7rem;"></div>
                     </div>
                     <div class="col-7" id="walkinNoteWrapMobile">
                         <label for="walkinNameMobile" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">WALK-IN NAME (OPTIONAL)</label>
@@ -529,11 +536,13 @@
         let discount = 0;
         let laborFee = 0;
         let cashReceived = '';
+        let cashReceivedEdited = false;
         let selectedMechanicId = '';
         let customerType = 'walkin';
         let selectedCustomerId = '';
         let walkinName = '';
         const cart = {};
+        const customerBalances = @json($customers->mapWithKeys(fn ($c) => [(string) $c->id => (float) ($c->pos_net_balance ?? 0)]));
 
         function formatPKR(val) {
             return 'PKR ' + Math.max(0, Math.round(val)).toLocaleString('en-PK');
@@ -638,6 +647,7 @@
 
         function syncCashReceived(val) {
             cashReceived = val;
+            cashReceivedEdited = val !== '';
             document.getElementById('cashReceivedDesktop').value = val;
             document.getElementById('cashReceivedMobile').value = val;
             renderCart();
@@ -652,6 +662,7 @@
 
         function syncCustomerType(val) {
             customerType = val || 'walkin';
+            cashReceivedEdited = false;
             document.getElementById('customerTypeDesktop').value = customerType;
             document.getElementById('customerTypeMobile').value = customerType;
 
@@ -668,6 +679,7 @@
                 el.classList.toggle('bg-light', !isReg);
             });
 
+            updateCustomerUdharBadge();
             renderCart();
         }
 
@@ -675,6 +687,30 @@
             selectedCustomerId = val || '';
             document.getElementById('customerIdDesktop').value = selectedCustomerId;
             document.getElementById('customerIdMobile').value = selectedCustomerId;
+            updateCustomerUdharBadge();
+        }
+
+        function updateCustomerUdharBadge() {
+            ['Desktop', 'Mobile'].forEach(mode => {
+                const badgeEl = document.getElementById('customerUdharBadge' + mode);
+                if (!badgeEl) return;
+
+                if (customerType !== 'registered' || !selectedCustomerId) {
+                    badgeEl.classList.add('d-none');
+                    badgeEl.innerHTML = '';
+                    return;
+                }
+
+                const bal = parseFloat(customerBalances[String(selectedCustomerId)] || 0);
+                badgeEl.classList.remove('d-none');
+                if (bal < 0) {
+                    badgeEl.innerHTML = `<span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-1">Previous Udhar: PKR ${Math.abs(bal).toLocaleString('en-PK')}</span>`;
+                } else if (bal > 0) {
+                    badgeEl.innerHTML = `<span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1">Advance: PKR ${bal.toLocaleString('en-PK')}</span>`;
+                } else {
+                    badgeEl.innerHTML = `<span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-1">POS Udhar: PKR 0</span>`;
+                }
+            });
         }
 
         function syncWalkinName(val) {
@@ -705,6 +741,7 @@
             discount = 0;
             laborFee = 0;
             cashReceived = '';
+            cashReceivedEdited = false;
             selectedMechanicId = '';
             selectedCustomerId = '';
             walkinName = '';
@@ -761,7 +798,7 @@
             const fbrFee = (items.length > 0 || laborFee > 0) ? 1 : 0;
             const grandTotal = Math.max(0, subtotal + laborFee - discount + fbrFee);
 
-            if (customerType === 'walkin') {
+            if (customerType === 'walkin' || !cashReceivedEdited) {
                 cashReceived = String(Math.round(grandTotal));
                 document.getElementById('cashReceivedDesktop').value = cashReceived;
                 document.getElementById('cashReceivedMobile').value = cashReceived;
@@ -879,7 +916,12 @@
                     });
                 }
 
+                if (data.customer_id && data.customer_balance !== null && data.customer_balance !== undefined) {
+                    customerBalances[String(data.customer_id)] = parseFloat(data.customer_balance);
+                }
+
                 clearCart();
+                updateCustomerUdharBadge();
 
                 const mobileDrawerEl = document.getElementById('mobileCartDrawer');
                 const mobileDrawer = mobileDrawerEl ? bootstrap.Offcanvas.getInstance(mobileDrawerEl) : null;

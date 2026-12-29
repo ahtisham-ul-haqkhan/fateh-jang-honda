@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerLedgerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\PosUdharController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SparePartController;
@@ -34,6 +35,20 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::get('/pos/sales/{posSale}/receipt', [PosController::class, 'receipt'])
         ->middleware('can:pos.sales')
         ->name('pos.receipt');
+
+    // POS Udhar / Khata
+    Route::get('/pos/udhar', [PosUdharController::class, 'index'])
+        ->middleware('can:pos.udhar')
+        ->name('pos.udhar.index');
+    Route::get('/pos/udhar/{customer}', [PosUdharController::class, 'show'])
+        ->middleware('can:pos.udhar')
+        ->name('pos.udhar.show');
+    Route::post('/pos/udhar/{customer}', [PosUdharController::class, 'storePayment'])
+        ->middleware('can:pos.udhar')
+        ->name('pos.udhar.store');
+    Route::delete('/pos/udhar/transactions/{transaction}', [PosUdharController::class, 'destroyTransaction'])
+        ->middleware('can:pos.udhar')
+        ->name('pos.udhar.destroy');
 
     // Reports
     Route::get('/reports/daily', [ReportController::class, 'daily'])

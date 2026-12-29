@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BikeModel;
 use App\Models\Customer;
+use App\Models\PosCustomerTransaction;
 use App\Models\PosSale;
 use App\Models\PosSaleItem;
 use App\Models\SparePart;
@@ -41,8 +42,17 @@ class PosController extends Controller
 
         $customers = Customer::query()
             ->where('is_active', true)
+            ->withSum(['posTransactions as pos_credit_sum' => fn ($q) => $q->where('type', 'credit')], 'amount')
+            ->withSum(['posTransactions as pos_debit_sum' => fn ($q) => $q->where('type', 'debit')], 'amount')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->map(function (Customer $customer) {
+                $credit = (float) ($customer->pos_credit_sum ?? 0);
+                $debit = (float) ($customer->pos_debit_sum ?? 0);
+                $customer->setAttribute('pos_net_balance', round($credit - $debit, 2));
+
+                return $customer;
+            });
 
         $categories = $parts->pluck('category')->filter()->unique()->sort()->values();
 
@@ -179,9 +189,45 @@ class PosController extends Controller
                 $sale->items()->create($itemData);
             }
 
+            $updatedCustomerBalance = null;
+            if ($validated['customer_type'] === 'registered' && $customerId !== null) {
+                $txDate = now('Asia/Karachi')->toDateString();
+
+                if ($grandTotal > 0) {
+                    PosCustomerTransaction::create([
+                        'customer_id' => $customerId,
+                        'pos_sale_id' => $sale->id,
+                        'transaction_date' => $txDate,
+                        'type' => 'debit',
+                        'amount' => $grandTotal,
+                        'notes' => "POS Bill #{$sale->invoice_number}",
+                        'created_by' => $request->user()?->id,
+                    ]);
+                }
+
+                if ($cashReceived > 0) {
+                    PosCustomerTransaction::create([
+                        'customer_id' => $customerId,
+                        'pos_sale_id' => $sale->id,
+                        'transaction_date' => $txDate,
+                        'type' => 'credit',
+                        'amount' => $cashReceived,
+                        'payment_method' => 'Cash',
+                        'notes' => "Cash Received on POS Bill #{$sale->invoice_number}",
+                        'created_by' => $request->user()?->id,
+                    ]);
+                }
+
+                $creditSum = (float) PosCustomerTransaction::where('customer_id', $customerId)->where('type', 'credit')->sum('amount');
+                $debitSum = (float) PosCustomerTransaction::where('customer_id', $customerId)->where('type', 'debit')->sum('amount');
+                $updatedCustomerBalance = round($creditSum - $debitSum, 2);
+            }
+
             return [
                 'sale' => $sale,
                 'updated_stocks' => $updatedStocks,
+                'customer_id' => $customerId,
+                'customer_balance' => $updatedCustomerBalance,
             ];
         });
 
@@ -196,6 +242,8 @@ class PosController extends Controller
             'grand_total' => (float) $sale->grand_total,
             'receipt_url' => route('pos.receipt', $sale),
             'updated_stocks' => $result['updated_stocks'],
+            'customer_id' => $result['customer_id'],
+            'customer_balance' => $result['customer_balance'],
         ]);
     }
 

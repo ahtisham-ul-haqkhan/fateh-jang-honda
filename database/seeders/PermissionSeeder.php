@@ -22,7 +22,7 @@ class PermissionSeeder extends Seeder
             'Parts Catalog' => ['view', 'create', 'edit', 'delete'],
             'Parts Inventory' => ['view', 'create', 'delete'],
             'Customers' => ['view', 'create', 'edit', 'delete'],
-            'POS' => ['view', 'sales'],
+            'POS' => ['view', 'sales', 'udhar'],
             'Reports' => ['daily'],
             'Users' => ['view', 'create', 'edit', 'delete'],
             'Roles' => ['view', 'create', 'edit', 'delete'],
@@ -51,6 +51,7 @@ class PermissionSeeder extends Seeder
                 $label = match (true) {
                     $action === 'login' => 'Login Access',
                     $prefix === 'pos' && $action === 'sales' => 'POS Sales History',
+                    $prefix === 'pos' && $action === 'udhar' => 'POS Udhar / Khata',
                     $prefix === 'reports' && $action === 'daily' => 'Daily Sales Report',
                     default => ucfirst($action).' '.$module,
                 };
@@ -67,29 +68,30 @@ class PermissionSeeder extends Seeder
 
         $loginPermId = Permission::where('slug', 'auth.login')->value('id');
         $posSalesPermId = Permission::where('slug', 'pos.sales')->value('id');
+        $posUdharPermId = Permission::where('slug', 'pos.udhar')->value('id');
         $dailyReportPermId = Permission::where('slug', 'reports.daily')->value('id');
 
-        // Ensure Admin role has all permissions (including Login Access, POS Sales, and Daily Report)
+        // Ensure Admin role has all permissions (including Login Access, POS Sales, POS Udhar, and Daily Report)
         $adminRole = Role::where('slug', 'admin')->first();
         if ($adminRole) {
             if ($adminRole->permissions()->count() === 0) {
                 $adminRole->permissions()->sync($allPermissionIds);
             } else {
-                $attachIds = array_filter([$loginPermId, $posSalesPermId, $dailyReportPermId]);
+                $attachIds = array_filter([$loginPermId, $posSalesPermId, $posUdharPermId, $dailyReportPermId]);
                 if (! empty($attachIds)) {
                     $adminRole->permissions()->syncWithoutDetaching($attachIds);
                 }
             }
         }
 
-        // Ensure POS role has default permissions (including Login Access and POS Sales)
+        // Ensure POS role has default permissions (including Login Access, POS Sales, and POS Udhar)
         $posRole = Role::where('slug', 'pos')->first();
         if ($posRole) {
             if ($posRole->permissions()->count() === 0) {
-                $posPermIds = Permission::whereIn('slug', ['auth.login', 'pos.view', 'pos.sales', 'spare-parts.view', 'customers.view', 'customers.create'])->pluck('id');
+                $posPermIds = Permission::whereIn('slug', ['auth.login', 'pos.view', 'pos.sales', 'pos.udhar', 'spare-parts.view', 'customers.view', 'customers.create'])->pluck('id');
                 $posRole->permissions()->sync($posPermIds);
             } else {
-                $attachIds = array_filter([$loginPermId, $posSalesPermId]);
+                $attachIds = array_filter([$loginPermId, $posSalesPermId, $posUdharPermId]);
                 if (! empty($attachIds)) {
                     $posRole->permissions()->syncWithoutDetaching($attachIds);
                 }
