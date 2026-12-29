@@ -295,6 +295,30 @@
                     </div>
 
                     <div class="border-top pt-2">
+                        <!-- Customer Type: Walk-in vs Registered -->
+                        <div class="row g-2 mb-2">
+                            <div class="col-5">
+                                <label for="customerTypeDesktop" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">CUSTOMER TYPE</label>
+                                <select id="customerTypeDesktop" class="form-select form-select-sm bg-light" onchange="syncCustomerType(this.value)">
+                                    <option value="walkin" selected>Walk-in</option>
+                                    <option value="registered">Registered</option>
+                                </select>
+                            </div>
+                            <div class="col-7 d-none" id="registeredCustomerWrapDesktop">
+                                <label for="customerIdDesktop" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">SELECT CUSTOMER</label>
+                                <select id="customerIdDesktop" class="form-select form-select-sm bg-light" onchange="syncCustomerId(this.value)">
+                                    <option value="">Select Customer...</option>
+                                    @foreach ($customers as $customer)
+                                        <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->phone }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-7" id="walkinNoteWrapDesktop">
+                                <label for="walkinNameDesktop" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">WALK-IN NAME (OPTIONAL)</label>
+                                <input type="text" id="walkinNameDesktop" class="form-control form-control-sm bg-light" placeholder="Walk-in Customer" oninput="syncWalkinName(this.value)">
+                            </div>
+                        </div>
+
                         <div class="row g-2 mb-2">
                             <div class="col-7">
                                 <label for="mechanicDesktop" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">MECHANIC (OPTIONAL)</label>
@@ -307,7 +331,7 @@
                             </div>
                             <div class="col-5">
                                 <label for="laborDesktop" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">MAZDOORI (PKR)</label>
-                                <input type="number" min="0" value="0" id="laborDesktop" class="form-control form-control-sm text-end bg-light" placeholder="0" oninput="syncLabor(this.value)">
+                                <input type="number" min="0" value="0" id="laborDesktop" class="form-control form-control-sm text-end bg-light" placeholder="0" oninput="syncLabor(this.value)" disabled>
                             </div>
                         </div>
 
@@ -362,6 +386,30 @@
             </div>
 
             <div class="border-top pt-2">
+                <!-- Customer Type: Walk-in vs Registered -->
+                <div class="row g-2 mb-2">
+                    <div class="col-5">
+                        <label for="customerTypeMobile" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">CUSTOMER TYPE</label>
+                        <select id="customerTypeMobile" class="form-select form-select-sm bg-light" onchange="syncCustomerType(this.value)">
+                            <option value="walkin" selected>Walk-in</option>
+                            <option value="registered">Registered</option>
+                        </select>
+                    </div>
+                    <div class="col-7 d-none" id="registeredCustomerWrapMobile">
+                        <label for="customerIdMobile" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">SELECT CUSTOMER</label>
+                        <select id="customerIdMobile" class="form-select form-select-sm bg-light" onchange="syncCustomerId(this.value)">
+                            <option value="">Select Customer...</option>
+                            @foreach ($customers as $customer)
+                                <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->phone }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-7" id="walkinNoteWrapMobile">
+                        <label for="walkinNameMobile" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">WALK-IN NAME (OPTIONAL)</label>
+                        <input type="text" id="walkinNameMobile" class="form-control form-control-sm bg-light" placeholder="Walk-in Customer" oninput="syncWalkinName(this.value)">
+                    </div>
+                </div>
+
                 <div class="row g-2 mb-2">
                     <div class="col-7">
                         <label for="mechanicMobile" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">MECHANIC (OPTIONAL)</label>
@@ -374,7 +422,7 @@
                     </div>
                     <div class="col-5">
                         <label for="laborMobile" class="form-label mb-1 text-muted fw-semibold" style="font-size: 0.68rem;">MAZDOORI (PKR)</label>
-                        <input type="number" min="0" value="0" id="laborMobile" class="form-control form-control-sm text-end bg-light" placeholder="0" oninput="syncLabor(this.value)">
+                        <input type="number" min="0" value="0" id="laborMobile" class="form-control form-control-sm text-end bg-light" placeholder="0" oninput="syncLabor(this.value)" disabled>
                     </div>
                 </div>
 
@@ -408,6 +456,9 @@
         let discount = 0;
         let laborFee = 0;
         let selectedMechanicId = '';
+        let customerType = 'walkin';
+        let selectedCustomerId = '';
+        let walkinName = '';
         const cart = {};
 
         function formatPKR(val) {
@@ -488,10 +539,45 @@
             renderCart();
         }
 
+        function syncCustomerType(val) {
+            customerType = val || 'walkin';
+            document.getElementById('customerTypeDesktop').value = customerType;
+            document.getElementById('customerTypeMobile').value = customerType;
+
+            const isReg = customerType === 'registered';
+            document.getElementById('registeredCustomerWrapDesktop').classList.toggle('d-none', !isReg);
+            document.getElementById('registeredCustomerWrapMobile').classList.toggle('d-none', !isReg);
+            document.getElementById('walkinNoteWrapDesktop').classList.toggle('d-none', isReg);
+            document.getElementById('walkinNoteWrapMobile').classList.toggle('d-none', isReg);
+        }
+
+        function syncCustomerId(val) {
+            selectedCustomerId = val || '';
+            document.getElementById('customerIdDesktop').value = selectedCustomerId;
+            document.getElementById('customerIdMobile').value = selectedCustomerId;
+        }
+
+        function syncWalkinName(val) {
+            walkinName = val || '';
+            document.getElementById('walkinNameDesktop').value = walkinName;
+            document.getElementById('walkinNameMobile').value = walkinName;
+        }
+
         function syncMechanic(val) {
             selectedMechanicId = val || '';
             document.getElementById('mechanicDesktop').value = selectedMechanicId;
             document.getElementById('mechanicMobile').value = selectedMechanicId;
+
+            const hasMechanic = selectedMechanicId !== '';
+            document.getElementById('laborDesktop').disabled = !hasMechanic;
+            document.getElementById('laborMobile').disabled = !hasMechanic;
+
+            if (!hasMechanic) {
+                laborFee = 0;
+                document.getElementById('laborDesktop').value = 0;
+                document.getElementById('laborMobile').value = 0;
+                renderCart();
+            }
         }
 
         function clearCart() {
@@ -499,12 +585,21 @@
             discount = 0;
             laborFee = 0;
             selectedMechanicId = '';
+            selectedCustomerId = '';
+            walkinName = '';
             document.getElementById('discountDesktop').value = 0;
             document.getElementById('discountMobile').value = 0;
             document.getElementById('laborDesktop').value = 0;
             document.getElementById('laborMobile').value = 0;
+            document.getElementById('laborDesktop').disabled = true;
+            document.getElementById('laborMobile').disabled = true;
             document.getElementById('mechanicDesktop').value = '';
             document.getElementById('mechanicMobile').value = '';
+            document.getElementById('customerIdDesktop').value = '';
+            document.getElementById('customerIdMobile').value = '';
+            document.getElementById('walkinNameDesktop').value = '';
+            document.getElementById('walkinNameMobile').value = '';
+            syncCustomerType('walkin');
             renderCart();
         }
 

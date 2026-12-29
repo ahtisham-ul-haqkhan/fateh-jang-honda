@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BikeModel;
+use App\Models\Customer;
 use App\Models\SparePart;
 use App\Models\User;
 use Illuminate\View\View;
@@ -31,8 +32,13 @@ class PosController extends Controller
             ->orderBy('name')
             ->get();
 
+        $customers = Customer::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
         $categories = $parts->pluck('category')->filter()->unique()->sort()->values();
 
-        return view('pos.index', compact('parts', 'bikeModels', 'mechanics', 'categories'));
+        return view('pos.index', compact('parts', 'bikeModels', 'mechanics', 'customers', 'categories'));
     }
 }
