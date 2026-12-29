@@ -301,7 +301,7 @@
 
         <div class="inv-meta">
             <span>Inv. No. {{ $sale->invoice_number }}</span>
-            <span>{{ $sale->sold_at->format('d/m/Y h:i:s A') }}</span>
+            <span>{{ $sale->sold_at->timezone('Asia/Karachi')->format('d/m/Y h:i:s A') }}</span>
         </div>
 
         <table class="items-table">
@@ -427,7 +427,7 @@
 
         <div class="footer-note">
             Thank You to Visit Fateh Jang Honda Centre<br>
-            {{ $sale->sold_at->format('d/m/Y h:i:s A') }}. Hope to see you soon.
+            {{ $sale->sold_at->timezone('Asia/Karachi')->format('d/m/Y h:i:s A') }}. Hope to see you soon.
         </div>
     </div>
 

@@ -227,10 +227,10 @@ class PosController extends Controller
     private function generateInvoiceNumber(): string
     {
         $lastId = (int) PosSale::withTrashed()->max('id');
-        $next = 5120 + $lastId + 1;
+        $next = $lastId + 1;
 
         do {
-            $candidate = (string) $next;
+            $candidate = sprintf('%04d', $next);
             $exists = PosSale::withTrashed()->where('invoice_number', $candidate)->exists();
             $next++;
         } while ($exists);

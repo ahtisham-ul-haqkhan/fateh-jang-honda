@@ -57,7 +57,7 @@
                             <td>
                                 <span class="badge bg-light text-dark border fw-semibold">{{ $sale->invoice_number }}</span>
                             </td>
-                            <td class="text-muted">{{ $sale->sold_at->format('d M Y, h:i A') }}</td>
+                            <td class="text-muted">{{ $sale->sold_at->timezone('Asia/Karachi')->format('d M Y, h:i A') }}</td>
                             <td>
                                 <div class="fw-semibold text-dark">{{ $sale->customer_name }}</div>
                                 <small class="text-muted">{{ $sale->customer_type === 'registered' ? 'Registered' : 'Walk-in' }}</small>
