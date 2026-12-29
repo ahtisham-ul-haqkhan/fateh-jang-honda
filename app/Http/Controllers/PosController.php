@@ -111,13 +111,11 @@ class PosController extends Controller
                         'items' => ['One of the selected spare parts is unavailable.'],
                     ]);
                 }
-
-                if ($part->stock_qty < $qty) {
-                    throw ValidationException::withMessages([
-                        'items' => ["Insufficient stock for {$part->name} (available: {$part->stock_qty})."],
-                    ]);
-                }
-
+                //   if ($part->stock_qty < $qty) {
+                //                     throw ValidationException::withMessages([
+                //                         'items' => ["Insufficient stock for {$part->name} (available: {$part->stock_qty})."],
+                //                     ]);
+                //                 }
                 $unitPrice = (float) $part->unit_price;
                 $gstPct = (float) ($part->gst_percentage ?? 0);
                 $lineTotal = round($unitPrice * $qty, 2);

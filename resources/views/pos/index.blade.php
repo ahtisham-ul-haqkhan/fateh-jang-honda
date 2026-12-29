@@ -256,7 +256,7 @@
                                         <span class="fw-bold text-danger d-block" style="font-size: 0.84rem;">
                                             PKR {{ number_format((float) $part->unit_price, 0) }}
                                         </span>
-                                        <small class="{{ $part->stock_qty > 0 ? 'text-success' : 'text-muted' }} pos-stock-label" data-stock-part="{{ $part->id }}" style="font-size: 0.66rem;">
+                                        <small class="{{ $part->stock_qty < 0 ? 'text-danger fw-semibold' : ($part->stock_qty > 0 ? 'text-success' : 'text-muted') }} pos-stock-label" data-stock-part="{{ $part->id }}" style="font-size: 0.66rem;">
                                             Stock: {{ $part->stock_qty }}
                                         </small>
                                     </div>
@@ -470,6 +470,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         let activeModel = 'all';
         let activeCategory = 'all';
@@ -682,12 +683,22 @@
         async function checkoutPos() {
             const items = Object.values(cart);
             if (items.length === 0 && laborFee <= 0) {
-                alert('Please add at least one part or mechanic mazdoori to the bill.');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Empty Bill',
+                    text: 'Please add at least one part or mechanic mazdoori to the bill.',
+                    confirmButtonColor: '#CC0000'
+                });
                 return;
             }
 
             if (customerType === 'registered' && !selectedCustomerId) {
-                alert('Please select a registered customer.');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Customer Required',
+                    text: 'Please select a registered customer.',
+                    confirmButtonColor: '#CC0000'
+                });
                 return;
             }
 
@@ -719,7 +730,12 @@
 
                 if (!response.ok) {
                     const firstError = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Checkout failed.');
-                    alert(firstError);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Checkout Error',
+                        text: firstError,
+                        confirmButtonColor: '#CC0000'
+                    });
                     return;
                 }
 
@@ -728,8 +744,10 @@
                         const label = document.querySelector(`[data-stock-part="${partId}"]`);
                         if (label) {
                             label.textContent = 'Stock: ' + newStock;
+                            label.classList.toggle('text-danger', newStock < 0);
+                            label.classList.toggle('fw-semibold', newStock < 0);
                             label.classList.toggle('text-success', newStock > 0);
-                            label.classList.toggle('text-muted', newStock <= 0);
+                            label.classList.toggle('text-muted', newStock === 0);
                         }
                     });
                 }
@@ -744,7 +762,12 @@
                     window.open(data.receipt_url, '_blank');
                 }
             } catch (err) {
-                alert('Network error while saving POS bill. Please try again.');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Network Error',
+                    text: 'Network error while saving POS bill. Please try again.',
+                    confirmButtonColor: '#CC0000'
+                });
             } finally {
                 [btnDesktop, btnMobile].forEach(b => { if (b) b.disabled = false; });
             }

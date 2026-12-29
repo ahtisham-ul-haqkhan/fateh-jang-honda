@@ -101,7 +101,7 @@
                                 </a>
                             @endcan
                             @can('roles.delete')
-                                <form action="{{ route('roles.destroy', $role) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this role?');">
+                                <form action="{{ route('roles.destroy', $role) }}" method="POST" class="d-inline" data-confirm="Delete this role?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Role">

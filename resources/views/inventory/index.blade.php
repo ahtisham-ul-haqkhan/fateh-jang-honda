@@ -93,7 +93,7 @@
                                     <a href="{{ route('inventory.edit', $entry) }}" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Edit Stock Entry">
                                         <i class="bi bi-pencil-square text-primary"></i>
                                     </a>
-                                    <form action="{{ route('inventory.destroy', $entry) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this stock entry and revert quantity?');">
+                                    <form action="{{ route('inventory.destroy', $entry) }}" method="POST" class="d-inline" data-confirm="Delete this stock entry and revert quantity?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Entry">

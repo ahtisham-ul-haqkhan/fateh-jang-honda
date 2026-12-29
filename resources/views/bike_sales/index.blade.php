@@ -102,7 +102,7 @@
                                 @endcan
                             @endif
                             @can('bike-sales.delete')
-                                <form action="{{ route('bike-sales.destroy', $sale) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this bike sale and its ledger entry?');">
+                                <form action="{{ route('bike-sales.destroy', $sale) }}" method="POST" class="d-inline" data-confirm="Delete this bike sale and its ledger entry?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Sale">

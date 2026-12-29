@@ -421,8 +421,33 @@
 
     <!-- Bootstrap 5.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         (function () {
+            document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                const confirmMessage = form.getAttribute('data-confirm');
+                if (!confirmMessage || form.dataset.confirmed === '1') return;
+
+                event.preventDefault();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Are you sure?',
+                    text: confirmMessage,
+                    showCancelButton: true,
+                    confirmButtonColor: '#CC0000',
+                    cancelButtonColor: '#64748B',
+                    confirmButtonText: 'Yes, proceed',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        form.dataset.confirmed = '1';
+                        form.submit();
+                    }
+                });
+            });
             const storageKey = 'hondaSidebarCollapsed';
             if (window.innerWidth >= 992 && localStorage.getItem(storageKey) === '1') {
                 document.body.classList.add('sidebar-collapsed');

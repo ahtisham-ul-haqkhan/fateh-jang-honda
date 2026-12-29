@@ -156,7 +156,7 @@
                             <td class="text-end">
                                 @if (! $tx->bike_sale_id)
                                     @if (auth()->user()?->isSuperAdmin())
-                                        <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this khata entry?');">
+                                        <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" data-confirm="Delete this khata entry?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-light border rounded-2 py-1 px-2" title="Delete Entry">
@@ -209,7 +209,7 @@
 
                         @if (! $tx->bike_sale_id)
                             @if (auth()->user()?->isSuperAdmin())
-                                <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this khata entry?');">
+                                <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" data-confirm="Delete this khata entry?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-light border rounded-2 py-0 px-2" title="Delete Entry">
