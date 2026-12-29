@@ -83,15 +83,37 @@
             padding: 0.75rem;
             height: 100%;
             cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            user-select: none;
+            position: relative;
         }
         .part-card:hover {
             transform: translateY(-2px);
             border-color: var(--honda-red);
-            box-shadow: 0 8px 18px rgba(204, 0, 0, 0.08);
+            box-shadow: 0 8px 20px rgba(204, 0, 0, 0.09);
+        }
+        .part-card:active {
+            transform: scale(0.98);
+        }
+        .part-card.in-cart {
+            border-color: var(--honda-red);
+            background: linear-gradient(180deg, #FFFBFB 0%, #FFF5F5 100%);
+            box-shadow: 0 4px 14px rgba(204, 0, 0, 0.08);
+        }
+        .part-cart-qty {
+            position: absolute;
+            top: -7px;
+            right: 10px;
+            background: var(--honda-red);
+            color: #fff;
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 0.12rem 0.48rem;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(204, 0, 0, 0.28);
         }
 
         .part-code {
@@ -107,9 +129,19 @@
         .pos-cart-panel {
             background: #FFFFFF;
             border: 1px solid #E5E7EB;
-            border-radius: 0.9rem;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+            border-radius: 1rem;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
         }
+
+        .pos-summary-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 0.75rem;
+            padding: 0.65rem 0.75rem;
+        }
+
+        .cart-items-list::-webkit-scrollbar { width: 5px; }
+        .cart-items-list::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
 
         @media (min-width: 992px) {
             .pos-cart-sticky {
@@ -160,7 +192,7 @@
             </div>
 
             <!-- Live Barcode / Part Search -->
-            <div class="flex-grow-1 mx-lg-3 order-3 order-lg-2" style="max-width: 440px;">
+            <div class="flex-grow-1 mx-lg-3 order-3 order-lg-2" style="max-width: 460px;">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-dark border-secondary text-white-50">
                         <i class="bi bi-upc-scan"></i>
@@ -169,9 +201,12 @@
                         type="search"
                         id="posSearchInput"
                         class="form-control bg-dark text-white border-secondary"
-                        placeholder="Scan barcode / search part # or name..."
+                        placeholder="Scan barcode or search part # / name (Press / to focus, Enter to add)..."
                         autofocus
                     >
+                    <button type="button" id="clearSearchBtn" class="btn btn-dark border-secondary text-white-50 d-none" title="Clear search" onclick="clearPosSearch()">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
             </div>
 
@@ -239,8 +274,10 @@
                         >
                             <div
                                 class="part-card"
+                                data-card-part="{{ $part->id }}"
                                 onclick="addToCart({{ $part->id }}, @js($part->name), @js($part->part_number), {{ (float) $part->unit_price }})"
                             >
+                                <span class="part-cart-qty d-none" data-card-qty="{{ $part->id }}">0 in bill</span>
                                 <div>
                                     <div class="d-flex align-items-center justify-content-between gap-1 mb-2">
                                         <span class="part-code text-truncate">{{ $part->part_number }}</span>
@@ -291,7 +328,10 @@
             <div class="col-lg-4 d-none d-lg-block">
                 <div class="pos-cart-panel pos-cart-sticky p-3" id="desktopCartContainer">
                     <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0"><i class="bi bi-cart3 text-danger me-1"></i>Current Bill</h2>
+                        <h2 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+                            <span><i class="bi bi-cart3 text-danger me-1"></i>Current Bill</span>
+                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill d-none" id="cartQtyBadgeDesktop" style="font-size: 0.68rem;">0</span>
+                        </h2>
                         <button type="button" class="btn btn-light btn-sm border rounded-2 py-0 px-2" onclick="clearCart()" style="font-size: 0.72rem;">
                             Clear
                         </button>
@@ -345,29 +385,35 @@
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted">Subtotal</span>
-                            <span class="fw-semibold" id="subtotalDesktop">PKR 0</span>
-                        </div>
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted">Mechanic Mazdoori</span>
-                            <span class="fw-semibold text-dark" id="laborDisplayDesktop">PKR 0</span>
-                        </div>
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted">FBR POS Fee</span>
-                            <span class="fw-semibold text-dark">PKR 1</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center small mb-2">
-                            <span class="text-muted">Discount (PKR)</span>
-                            <input type="number" min="0" value="0" id="discountDesktop" class="form-control form-control-sm text-end" style="width: 95px;" oninput="syncDiscount(this.value)">
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center small mb-2">
-                            <span class="text-muted">Cash Received</span>
-                            <input type="number" min="0" value="0" id="cashReceivedDesktop" class="form-control form-control-sm text-end bg-light" style="width: 95px;" readonly oninput="syncCashReceived(this.value)">
-                        </div>
-                        <div class="d-flex justify-content-between fw-bold fs-6 border-top pt-2 mb-3">
-                            <span>Grand Total</span>
-                            <span class="text-danger" id="grandTotalDesktop">PKR 0</span>
+                        <div class="pos-summary-box mb-2">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-muted">Subtotal</span>
+                                <span class="fw-semibold" id="subtotalDesktop">PKR 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-muted">Mechanic Mazdoori</span>
+                                <span class="fw-semibold text-dark" id="laborDisplayDesktop">PKR 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-muted">FBR POS Fee</span>
+                                <span class="fw-semibold text-dark">PKR 1</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="text-muted">Discount (PKR)</span>
+                                <input type="number" min="0" value="0" id="discountDesktop" class="form-control form-control-sm text-end bg-white" style="width: 95px;" oninput="syncDiscount(this.value)">
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="text-muted">Cash Received</span>
+                                <input type="number" min="0" value="0" id="cashReceivedDesktop" class="form-control form-control-sm text-end bg-light" style="width: 95px;" readonly oninput="syncCashReceived(this.value)">
+                            </div>
+                            <div class="d-flex justify-content-between small d-none" id="changeReturnRowDesktop">
+                                <span class="text-muted">Change Return</span>
+                                <span class="fw-semibold text-success" id="changeReturnDesktop">PKR 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between fw-bold fs-6 border-top pt-2 mt-1">
+                                <span>Grand Total</span>
+                                <span class="text-danger" id="grandTotalDesktop">PKR 0</span>
+                            </div>
                         </div>
                         <button type="button" id="checkoutBtnDesktop" class="btn btn-honda w-100 fw-semibold rounded-3 py-2" onclick="checkoutPos()">
                             <i class="bi bi-printer me-1"></i> Complete &amp; Print Bill
@@ -494,7 +540,9 @@
         }
 
         function filterParts() {
-            const q = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
+            const input = document.getElementById('posSearchInput');
+            const q = (input.value || '').trim().toLowerCase();
+            document.getElementById('clearSearchBtn')?.classList.toggle('d-none', !q);
             const cols = document.querySelectorAll('.pos-part-col');
             let visible = 0;
 
@@ -512,7 +560,35 @@
             document.getElementById('noMatchMsg').classList.toggle('d-none', visible > 0);
         }
 
+        function clearPosSearch() {
+            const input = document.getElementById('posSearchInput');
+            if (!input) return;
+            input.value = '';
+            filterParts();
+            input.focus();
+        }
+
         document.getElementById('posSearchInput')?.addEventListener('input', filterParts);
+        document.getElementById('posSearchInput')?.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                const q = (this.value || '').trim().toLowerCase();
+                if (!q) return;
+                const visibleCols = Array.from(document.querySelectorAll('.pos-part-col:not(.d-none)'));
+                const exact = visibleCols.find(col => col.dataset.number === q);
+                const target = exact || (visibleCols.length === 1 ? visibleCols[0] : null);
+                if (target) {
+                    e.preventDefault();
+                    target.querySelector('.part-card')?.click();
+                    clearPosSearch();
+                }
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'SELECT') {
+                e.preventDefault();
+                document.getElementById('posSearchInput')?.focus();
+            }
+        });
 
         document.querySelectorAll('#modelFilterPills .filter-pill').forEach(btn => {
             btn.addEventListener('click', function () {
@@ -564,6 +640,7 @@
             cashReceived = val;
             document.getElementById('cashReceivedDesktop').value = val;
             document.getElementById('cashReceivedMobile').value = val;
+            renderCart();
         }
 
         function syncLabor(val) {
@@ -690,6 +767,31 @@
                 document.getElementById('cashReceivedMobile').value = cashReceived;
             }
 
+            const paidVal = parseFloat(cashReceived) || 0;
+            const changeVal = Math.max(0, paidVal - grandTotal);
+            const showChange = customerType === 'registered' && changeVal > 0;
+            document.getElementById('changeReturnRowDesktop')?.classList.toggle('d-none', !showChange);
+            if (document.getElementById('changeReturnDesktop')) {
+                document.getElementById('changeReturnDesktop').textContent = formatPKR(changeVal);
+            }
+
+            const qtyBadge = document.getElementById('cartQtyBadgeDesktop');
+            if (qtyBadge) {
+                qtyBadge.textContent = totalQty;
+                qtyBadge.classList.toggle('d-none', totalQty === 0);
+            }
+
+            document.querySelectorAll('[data-card-part]').forEach(card => {
+                const id = card.getAttribute('data-card-part');
+                const inCartQty = cart[id]?.qty || 0;
+                card.classList.toggle('in-cart', inCartQty > 0);
+                const badge = card.querySelector(`[data-card-qty="${id}"]`);
+                if (badge) {
+                    badge.textContent = inCartQty + ' in bill';
+                    badge.classList.toggle('d-none', inCartQty === 0);
+                }
+            });
+
             ['Desktop', 'Mobile'].forEach(mode => {
                 document.getElementById('cartItems' + mode).innerHTML = html;
                 document.getElementById('subtotal' + mode).textContent = formatPKR(subtotal);
@@ -725,7 +827,11 @@
 
             const btnDesktop = document.getElementById('checkoutBtnDesktop');
             const btnMobile = document.getElementById('checkoutBtnMobile');
-            [btnDesktop, btnMobile].forEach(b => { if (b) b.disabled = true; });
+            [btnDesktop, btnMobile].forEach(b => {
+                if (!b) return;
+                b.disabled = true;
+                b.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving Bill...';
+            });
 
             try {
                 const response = await fetch('{{ route('pos.checkout') }}', {
@@ -783,6 +889,16 @@
                     const separator = data.receipt_url.includes('?') ? '&' : '?';
                     window.open(data.receipt_url + separator + 'autoprint=1', '_blank');
                 }
+
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Invoice #' + data.invoice_number + ' saved!',
+                    showConfirmButton: false,
+                    timer: 2500,
+                    timerProgressBar: true
+                });
             } catch (err) {
                 Swal.fire({
                     icon: 'error',
@@ -791,7 +907,11 @@
                     confirmButtonColor: '#CC0000'
                 });
             } finally {
-                [btnDesktop, btnMobile].forEach(b => { if (b) b.disabled = false; });
+                [btnDesktop, btnMobile].forEach(b => {
+                    if (!b) return;
+                    b.disabled = false;
+                    b.innerHTML = '<i class="bi bi-printer me-1"></i> Complete &amp; Print Bill';
+                });
             }
         }
     </script>
