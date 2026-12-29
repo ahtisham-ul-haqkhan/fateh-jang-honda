@@ -148,7 +148,7 @@ class PosController extends Controller
             $subtotalExTax = round($totalExTax + $laborFee, 2);
             $grandTotal = max(0, round($itemsGrossTotal + $laborFee - $discount + $fbrPosFee, 2));
 
-            $cashReceived = isset($validated['cash_received']) && (float) $validated['cash_received'] > 0
+            $cashReceived = $validated['customer_type'] === 'registered' && array_key_exists('cash_received', $validated) && $validated['cash_received'] !== null
                 ? round((float) $validated['cash_received'], 2)
                 : $grandTotal;
             $changeReturn = max(0, round($cashReceived - $grandTotal, 2));

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>POS Terminal — Fateh Jang Honda</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/honda-logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/honda-logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -357,7 +359,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center small mb-2">
                             <span class="text-muted">Cash Received</span>
-                            <input type="number" min="0" value="" id="cashReceivedDesktop" class="form-control form-control-sm text-end" style="width: 95px;" placeholder="Auto" oninput="syncCashReceived(this.value)">
+                            <input type="number" min="0" value="0" id="cashReceivedDesktop" class="form-control form-control-sm text-end bg-light" style="width: 95px;" readonly oninput="syncCashReceived(this.value)">
                         </div>
                         <div class="d-flex justify-content-between fw-bold fs-6 border-top pt-2 mb-3">
                             <span>Grand Total</span>
@@ -456,7 +458,7 @@
                 </div>
                 <div class="d-flex justify-content-between align-items-center small mb-2">
                     <span class="text-muted">Cash Received</span>
-                    <input type="number" min="0" value="" id="cashReceivedMobile" class="form-control form-control-sm text-end" style="width: 95px;" placeholder="Auto" oninput="syncCashReceived(this.value)">
+                    <input type="number" min="0" value="0" id="cashReceivedMobile" class="form-control form-control-sm text-end bg-light" style="width: 95px;" readonly oninput="syncCashReceived(this.value)">
                 </div>
                 <div class="d-flex justify-content-between fw-bold fs-6 border-top pt-2 mb-2">
                     <span>Grand Total</span>
@@ -577,6 +579,15 @@
             document.getElementById('registeredCustomerWrapMobile').classList.toggle('d-none', !isReg);
             document.getElementById('walkinNoteWrapDesktop').classList.toggle('d-none', isReg);
             document.getElementById('walkinNoteWrapMobile').classList.toggle('d-none', isReg);
+
+            ['cashReceivedDesktop', 'cashReceivedMobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.readOnly = !isReg;
+                el.classList.toggle('bg-light', !isReg);
+            });
+
+            renderCart();
         }
 
         function syncCustomerId(val) {
@@ -668,6 +679,12 @@
 
             const fbrFee = (items.length > 0 || laborFee > 0) ? 1 : 0;
             const grandTotal = Math.max(0, subtotal + laborFee - discount + fbrFee);
+
+            if (customerType === 'walkin') {
+                cashReceived = String(Math.round(grandTotal));
+                document.getElementById('cashReceivedDesktop').value = cashReceived;
+                document.getElementById('cashReceivedMobile').value = cashReceived;
+            }
 
             ['Desktop', 'Mobile'].forEach(mode => {
                 document.getElementById('cartItems' + mode).innerHTML = html;

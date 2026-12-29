@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign In — Fateh Jang Honda</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/honda-logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/honda-logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
