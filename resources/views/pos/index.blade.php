@@ -776,7 +776,8 @@
                 if (mobileDrawer) mobileDrawer.hide();
 
                 if (data.receipt_url) {
-                    window.open(data.receipt_url, '_blank');
+                    const separator = data.receipt_url.includes('?') ? '&' : '?';
+                    window.open(data.receipt_url + separator + 'autoprint=1', '_blank');
                 }
             } catch (err) {
                 Swal.fire({

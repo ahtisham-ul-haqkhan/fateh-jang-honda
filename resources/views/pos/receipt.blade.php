@@ -445,6 +445,14 @@
                     correctLevel: QRCode.CorrectLevel.M
                 });
             }
+
+            @if (request()->boolean('autoprint'))
+                window.addEventListener('load', function () {
+                    setTimeout(function () {
+                        window.print();
+                    }, 250);
+                });
+            @endif
         })();
     </script>
 </body>
