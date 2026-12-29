@@ -5,6 +5,7 @@ use App\Http\Controllers\BikeModelController;
 use App\Http\Controllers\BikeSaleController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLedgerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\RoleController;
@@ -18,9 +19,9 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
-    Route::get('/', function () {
-        return view('welcome');
-    })->middleware('can:dashboard.view')->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])
+        ->middleware('can:dashboard.view')
+        ->name('dashboard');
 
     Route::get('/pos', [PosController::class, 'index'])
         ->middleware('can:pos.view')

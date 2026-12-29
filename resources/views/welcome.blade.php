@@ -132,10 +132,10 @@
         </div>
     </div>
 
-    <!-- Parts Buy & Sell Month-wise Graph -->
+    <!-- Parts Buy & Sell Month-wise Graph + Showroom Stock by Model -->
     <div class="row g-2 g-md-3 mb-3">
-        <div class="col-12">
-            <div class="vip-card p-3">
+        <div class="col-12 col-lg-8">
+            <div class="vip-card p-3 h-100">
                 <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-2">
                     <div>
                         <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Spare Parts Buy &amp; Sell (Month-wise)</h3>
@@ -151,11 +151,7 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Middle Row: Model Stock + Today's Service Queue -->
-    <div class="row g-2 g-md-3 mb-3">
-        <div class="col-12 col-lg-7">
+        <div class="col-12 col-lg-4">
             <div class="vip-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <div>
@@ -218,56 +214,69 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Bike Sales vs Cash Collected & Low Stock Parts -->
+    <div class="row g-2 g-md-3 mb-3">
+        <div class="col-12 col-lg-7">
+            <div class="vip-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div>
+                        <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Bike Sales vs Cash Collected</h3>
+                        <small class="text-muted" style="font-size: 0.72rem;">6-month PKR comparison from showroom ledger</small>
+                    </div>
+                </div>
+                <div style="position: relative; height: 260px;">
+                    <canvas id="bikeSalesVsCashChart"></canvas>
+                </div>
+            </div>
+        </div>
 
         <div class="col-12 col-lg-5">
             <div class="vip-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <div>
-                        <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Today's Service &amp; Delivery</h3>
-                        <small class="text-muted" style="font-size: 0.72rem;">Workshop bays &amp; customer pickups</small>
+                        <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Low Stock Parts</h3>
+                        <small class="text-muted" style="font-size: 0.72rem;">Active parts with 5 or fewer units</small>
                     </div>
-                    <span class="badge bg-honda-soft rounded-pill px-2 py-1" style="font-size: 0.68rem;">Live</span>
+                    @can('inventory.create')
+                        <a href="{{ route('inventory.create') }}" class="btn btn-outline-honda btn-sm rounded-2 py-1 px-2 fw-semibold" style="font-size: 0.74rem;">
+                            Restock
+                        </a>
+                    @elsecan('inventory.view')
+                        <a href="{{ route('inventory.index') }}" class="btn btn-outline-honda btn-sm rounded-2 py-1 px-2 fw-semibold" style="font-size: 0.74rem;">
+                            Restock
+                        </a>
+                    @endcan
                 </div>
 
                 <div class="list-group list-group-flush">
-                    <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between gap-2">
-                        <div>
-                            <div class="fw-semibold" style="font-size: 0.8rem;">CG 125 — Full Tuning &amp; Oil</div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Bay #1 &bull; Tariq Mehmood</small>
+                    @forelse ($lowStockParts as $part)
+                        <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between gap-2 {{ $loop->last ? 'border-bottom-0' : '' }}">
+                            <div>
+                                <div class="fw-semibold text-dark" style="font-size: 0.8rem;">{{ $part->name }}</div>
+                                <small class="text-muted" style="font-size: 0.72rem;">
+                                    {{ $part->part_number }} &bull; {{ $part->bikeModel?->name ?? 'General' }}
+                                </small>
+                            </div>
+                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-1 text-nowrap" style="font-size: 0.68rem;">
+                                {{ $part->stock_qty }} left
+                            </span>
                         </div>
-                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill" style="font-size: 0.68rem;">Ready</span>
-                    </div>
-
-                    <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between gap-2">
-                        <div>
-                            <div class="fw-semibold" style="font-size: 0.8rem;">CD 70 — 1st Free Service</div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Bay #2 &bull; Bilal Ahmed</small>
+                    @empty
+                        <div class="text-center text-muted py-4" style="font-size: 0.8rem;">
+                            All active parts have healthy stock levels.
                         </div>
-                        <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill" style="font-size: 0.68rem;">In Progress</span>
-                    </div>
-
-                    <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between gap-2">
-                        <div>
-                            <div class="fw-semibold" style="font-size: 0.8rem;">CB 150F — New Delivery PDI</div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Showroom &bull; Usman Khan</small>
-                        </div>
-                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill" style="font-size: 0.68rem;">Scheduled</span>
-                    </div>
-
-                    <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between gap-2 border-bottom-0">
-                        <div>
-                            <div class="fw-semibold" style="font-size: 0.8rem;">Pridor — Brake &amp; Chain Kit</div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Bay #4 &bull; Kamran Ali</small>
-                        </div>
-                        <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill" style="font-size: 0.68rem;">Waiting</span>
-                    </div>
+                    @endforelse
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Recent Showroom Sales Table -->
-    <div class="vip-card overflow-hidden">
+    <!-- Recent Bookings & Sales & Customer Khata Balances -->
+    <div class="row g-2 g-md-3 mb-3">
+        <div class="col-12 col-lg-7">
+            <div class="vip-card overflow-hidden h-100">
         <div class="p-3 border-bottom d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
             <div>
                 <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Recent Bookings &amp; Sales</h3>
@@ -279,7 +288,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover align-middle mb-0 text-nowrap">
                 <thead>
                     <tr>
                         <th>Invoice #</th>
@@ -339,6 +348,53 @@
             </table>
         </div>
     </div>
+    </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="vip-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div>
+                        <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Customer Khata Balances</h3>
+                    </div>
+                    @can('customer-ledger.view')
+                        <a href="{{ route('customer-ledger.index') }}" class="btn btn-sm btn-light border rounded-2 fw-semibold" style="font-size: 0.74rem;">
+                            All Khata
+                        </a>
+                    @endcan
+                </div>
+
+                <div class="list-group list-group-flush">
+                    @forelse ($customerKhataBalances as $khataCustomer)
+                        @php
+                            $netBalance = (float) $khataCustomer->net_balance;
+                        @endphp
+                        <a href="{{ route('customer-ledger.show', $khataCustomer) }}"
+                           class="list-group-item list-group-item-action px-0 py-2 d-flex align-items-center justify-content-between gap-2 {{ $loop->last ? 'border-bottom-0' : '' }}">
+                            <div>
+                                <div class="fw-semibold text-dark" style="font-size: 0.8rem;">{{ $khataCustomer->name }}</div>
+                                <small class="text-muted" style="font-size: 0.72rem;">{{ $khataCustomer->phone ?? '—' }}</small>
+                            </div>
+                            @if ($netBalance < 0)
+                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-1 text-nowrap" style="font-size: 0.68rem;">
+                                    Udhar: PKR {{ number_format(abs($netBalance), 0) }}
+                                </span>
+                            @else
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 text-nowrap" style="font-size: 0.68rem;">
+                                    Advance: PKR {{ number_format($netBalance, 0) }}
+                                </span>
+                            @endif
+                        </a>
+                    @empty
+                        <div class="text-center text-muted py-4" style="font-size: 0.8rem;">
+                            All customer khatas are settled.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
 @endsection
 
 @push('scripts')
@@ -461,6 +517,60 @@
                                 beginAtZero: true,
                                 grid: { color: '#F1F5F9' },
                                 ticks: { font: { size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const bikeSalesVsCashCtx = document.getElementById('bikeSalesVsCashChart');
+            if (bikeSalesVsCashCtx) {
+                new Chart(bikeSalesVsCashCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($bikeSalesChartLabels),
+                        datasets: [
+                            {
+                                label: 'Bike Sales (PKR)',
+                                data: @json($bikeSalesChartBilled),
+                                backgroundColor: '#CC0000',
+                                borderRadius: 4,
+                                barPercentage: 0.45,
+                                categoryPercentage: 0.45
+                            },
+                            {
+                                label: 'Cash Collected (PKR)',
+                                data: @json($bikeSalesChartCollected),
+                                backgroundColor: '#1E293B',
+                                borderRadius: 4,
+                                barPercentage: 0.45,
+                                categoryPercentage: 0.45
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { boxWidth: 10, font: { size: 11 } }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#F1F5F9' },
+                                ticks: {
+                                    font: { size: 11 },
+                                    callback: function (value) {
+                                        return Number(value).toLocaleString();
+                                    }
+                                }
                             },
                             x: {
                                 grid: { display: false },
