@@ -70,10 +70,12 @@ class CustomerLedgerController extends Controller
     }
 
     /**
-     * Delete a standalone ledger transaction.
+     * Delete a standalone ledger transaction (Super Admin only).
      */
     public function destroyTransaction(CustomerTransaction $transaction): RedirectResponse
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+
         $customerId = $transaction->customer_id;
 
         if ($transaction->bike_sale_id) {

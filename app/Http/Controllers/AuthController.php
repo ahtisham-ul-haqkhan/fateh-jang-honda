@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -86,6 +87,41 @@ class AuthController extends Controller
         return redirect()
             ->intended(route($landingRoute))
             ->with('success', "Welcome back, {$user->name}!");
+    }
+
+    /**
+     * Show the Change Password form for the authenticated user.
+     */
+    public function showChangePasswordForm(): View
+    {
+        return view('auth.change-password');
+    }
+
+    /**
+     * Update the authenticated user's password.
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => [
+                'required',
+                'string',
+                'min:6',
+                'regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/',
+                'confirmed',
+            ],
+        ], [
+            'current_password.current_password' => 'Your current password is incorrect.',
+            'password.regex' => 'New password must contain at least 1 uppercase letter, 1 number, and 1 special character.',
+            'password.confirmed' => 'Password confirmation does not match.',
+        ]);
+
+        $request->user()->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return back()->with('success', 'Password changed successfully.');
     }
 
     /**

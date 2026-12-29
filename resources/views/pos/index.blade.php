@@ -248,9 +248,14 @@
                                 </div>
 
                                 <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top">
-                                    <span class="fw-bold text-danger" style="font-size: 0.84rem;">
-                                        PKR {{ number_format((float) $part->unit_price, 0) }}
-                                    </span>
+                                    <div>
+                                        <span class="fw-bold text-danger d-block" style="font-size: 0.84rem;">
+                                            PKR {{ number_format((float) $part->unit_price, 0) }}
+                                        </span>
+                                        <small class="{{ $part->stock_qty > 0 ? 'text-success' : 'text-muted' }}" style="font-size: 0.66rem;">
+                                            Stock: {{ $part->stock_qty }}
+                                        </small>
+                                    </div>
                                     <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-1" style="font-size: 0.68rem;">
                                         <i class="bi bi-plus-lg"></i> Add
                                     </span>

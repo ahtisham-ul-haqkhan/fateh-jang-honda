@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SparePart extends Model
@@ -22,6 +23,9 @@ class SparePart extends Model
         'part_number',
         'category',
         'unit_price',
+        'purchase_price',
+        'gst_percentage',
+        'stock_qty',
         'is_active',
     ];
 
@@ -34,6 +38,9 @@ class SparePart extends Model
     {
         return [
             'unit_price' => 'decimal:2',
+            'purchase_price' => 'decimal:2',
+            'gst_percentage' => 'decimal:2',
+            'stock_qty' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -44,5 +51,13 @@ class SparePart extends Model
     public function bikeModel(): BelongsTo
     {
         return $this->belongsTo(BikeModel::class);
+    }
+
+    /**
+     * Stock allocation entries for this spare part.
+     */
+    public function stockEntries(): HasMany
+    {
+        return $this->hasMany(PartStockEntry::class);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\BikeModelController;
 use App\Http\Controllers\BikeSaleController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLedgerController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SparePartController;
@@ -57,6 +58,14 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::put('/spare-parts/{spare_part}', [SparePartController::class, 'update'])->middleware('can:spare-parts.edit')->name('spare-parts.update');
     Route::delete('/spare-parts/{spare_part}', [SparePartController::class, 'destroy'])->middleware('can:spare-parts.delete')->name('spare-parts.destroy');
 
+    // Parts Inventory (Stock In / GST / POS Rate)
+    Route::get('/inventory', [InventoryController::class, 'index'])->middleware('can:inventory.view')->name('inventory.index');
+    Route::get('/inventory/create', [InventoryController::class, 'create'])->middleware('can:inventory.create')->name('inventory.create');
+    Route::post('/inventory', [InventoryController::class, 'store'])->middleware('can:inventory.create')->name('inventory.store');
+    Route::get('/inventory/{inventory}/edit', [InventoryController::class, 'edit'])->name('inventory.edit');
+    Route::put('/inventory/{inventory}', [InventoryController::class, 'update'])->name('inventory.update');
+    Route::delete('/inventory/{inventory}', [InventoryController::class, 'destroy'])->name('inventory.destroy');
+
     // Customers
     Route::get('/customers', [CustomerController::class, 'index'])->middleware('can:customers.view')->name('customers.index');
     Route::get('/customers/create', [CustomerController::class, 'create'])->middleware('can:customers.create')->name('customers.create');
@@ -76,6 +85,9 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::get('/customers/{customer}/ledger', [CustomerLedgerController::class, 'show'])->middleware('can:customer-ledger.view')->name('customer-ledger.show');
     Route::post('/customers/{customer}/ledger', [CustomerLedgerController::class, 'storeTransaction'])->middleware('can:customer-ledger.create')->name('customer-ledger.store');
     Route::delete('/customer-transactions/{transaction}', [CustomerLedgerController::class, 'destroyTransaction'])->middleware('can:customer-ledger.delete')->name('customer-ledger.destroy');
+
+    Route::get('/change-password', [AuthController::class, 'showChangePasswordForm'])->name('password.edit');
+    Route::put('/change-password', [AuthController::class, 'updatePassword'])->name('password.update');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

@@ -155,7 +155,7 @@
                             </td>
                             <td class="text-end">
                                 @if (! $tx->bike_sale_id)
-                                    @can('customer-ledger.delete')
+                                    @if (auth()->user()?->isSuperAdmin())
                                         <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this khata entry?');">
                                             @csrf
                                             @method('DELETE')
@@ -163,7 +163,9 @@
                                                 <i class="bi bi-trash3 text-danger"></i>
                                             </button>
                                         </form>
-                                    @endcan
+                                    @else
+                                        <span class="text-muted small">—</span>
+                                    @endif
                                 @else
                                     <span class="badge bg-light text-muted border" style="font-size: 0.68rem;">Sale Linked</span>
                                 @endif
@@ -206,7 +208,7 @@
                         </div>
 
                         @if (! $tx->bike_sale_id)
-                            @can('customer-ledger.delete')
+                            @if (auth()->user()?->isSuperAdmin())
                                 <form action="{{ route('customer-ledger.destroy', $tx) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this khata entry?');">
                                     @csrf
                                     @method('DELETE')
@@ -214,7 +216,7 @@
                                         <i class="bi bi-trash3 text-danger" style="font-size: 0.75rem;"></i>
                                     </button>
                                 </form>
-                            @endcan
+                            @endif
                         @else
                             <span class="badge bg-light text-muted border" style="font-size: 0.64rem;">Sale Linked</span>
                         @endif

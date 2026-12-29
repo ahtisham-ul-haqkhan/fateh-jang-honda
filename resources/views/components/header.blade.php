@@ -84,9 +84,7 @@
                     @can('users.view')
                         <li><a class="dropdown-item small py-1" href="{{ route('users.index') }}"><i class="bi bi-people me-2"></i>Users</a></li>
                     @endcan
-                    @can('roles.view')
-                        <li><a class="dropdown-item small py-1" href="{{ route('roles.index') }}"><i class="bi bi-person-badge me-2"></i>Roles</a></li>
-                    @endcan
+                    <li><a class="dropdown-item small py-1" href="{{ route('password.edit') }}"><i class="bi bi-key me-2"></i>Change Password</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST">
