@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>POS Terminal — Fateh Jang Honda</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,6 +178,9 @@
                 <span class="badge bg-secondary bg-opacity-25 text-white d-none d-sm-inline-block py-2 px-2">
                     <i class="bi bi-person-circle me-1"></i>{{ auth()->user()->name }}
                 </span>
+                <a href="{{ route('pos.sales') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
+                    <i class="bi bi-receipt me-1"></i><span class="d-none d-sm-inline">POS Sales</span>
+                </a>
                 <a href="{{ route('dashboard') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
                     <i class="bi bi-grid me-1"></i><span class="d-none d-sm-inline">Dashboard</span>
                 </a>
@@ -252,7 +256,7 @@
                                         <span class="fw-bold text-danger d-block" style="font-size: 0.84rem;">
                                             PKR {{ number_format((float) $part->unit_price, 0) }}
                                         </span>
-                                        <small class="{{ $part->stock_qty > 0 ? 'text-success' : 'text-muted' }}" style="font-size: 0.66rem;">
+                                        <small class="{{ $part->stock_qty > 0 ? 'text-success' : 'text-muted' }} pos-stock-label" data-stock-part="{{ $part->id }}" style="font-size: 0.66rem;">
                                             Stock: {{ $part->stock_qty }}
                                         </small>
                                     </div>
@@ -343,15 +347,23 @@
                             <span class="text-muted">Mechanic Mazdoori</span>
                             <span class="fw-semibold text-dark" id="laborDisplayDesktop">PKR 0</span>
                         </div>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">FBR POS Fee</span>
+                            <span class="fw-semibold text-dark">PKR 1</span>
+                        </div>
                         <div class="d-flex justify-content-between align-items-center small mb-2">
                             <span class="text-muted">Discount (PKR)</span>
                             <input type="number" min="0" value="0" id="discountDesktop" class="form-control form-control-sm text-end" style="width: 95px;" oninput="syncDiscount(this.value)">
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center small mb-2">
+                            <span class="text-muted">Cash Received</span>
+                            <input type="number" min="0" value="" id="cashReceivedDesktop" class="form-control form-control-sm text-end" style="width: 95px;" placeholder="Auto" oninput="syncCashReceived(this.value)">
                         </div>
                         <div class="d-flex justify-content-between fw-bold fs-6 border-top pt-2 mb-3">
                             <span>Grand Total</span>
                             <span class="text-danger" id="grandTotalDesktop">PKR 0</span>
                         </div>
-                        <button type="button" class="btn btn-honda w-100 fw-semibold rounded-3 py-2" onclick="checkoutPos()">
+                        <button type="button" id="checkoutBtnDesktop" class="btn btn-honda w-100 fw-semibold rounded-3 py-2" onclick="checkoutPos()">
                             <i class="bi bi-printer me-1"></i> Complete &amp; Print Bill
                         </button>
                     </div>
@@ -434,15 +446,23 @@
                     <span class="text-muted">Mechanic Mazdoori</span>
                     <span class="fw-semibold text-dark" id="laborDisplayMobile">PKR 0</span>
                 </div>
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">FBR POS Fee</span>
+                    <span class="fw-semibold text-dark">PKR 1</span>
+                </div>
                 <div class="d-flex justify-content-between align-items-center small mb-2">
                     <span class="text-muted">Discount (PKR)</span>
                     <input type="number" min="0" value="0" id="discountMobile" class="form-control form-control-sm text-end" style="width: 95px;" oninput="syncDiscount(this.value)">
+                </div>
+                <div class="d-flex justify-content-between align-items-center small mb-2">
+                    <span class="text-muted">Cash Received</span>
+                    <input type="number" min="0" value="" id="cashReceivedMobile" class="form-control form-control-sm text-end" style="width: 95px;" placeholder="Auto" oninput="syncCashReceived(this.value)">
                 </div>
                 <div class="d-flex justify-content-between fw-bold fs-6 border-top pt-2 mb-2">
                     <span>Grand Total</span>
                     <span class="text-danger" id="grandTotalMobile">PKR 0</span>
                 </div>
-                <button type="button" class="btn btn-honda w-100 fw-semibold rounded-3 py-2" onclick="checkoutPos()">
+                <button type="button" id="checkoutBtnMobile" class="btn btn-honda w-100 fw-semibold rounded-3 py-2" onclick="checkoutPos()">
                     <i class="bi bi-printer me-1"></i> Complete &amp; Print Bill
                 </button>
             </div>
@@ -455,6 +475,7 @@
         let activeCategory = 'all';
         let discount = 0;
         let laborFee = 0;
+        let cashReceived = '';
         let selectedMechanicId = '';
         let customerType = 'walkin';
         let selectedCustomerId = '';
@@ -532,6 +553,12 @@
             renderCart();
         }
 
+        function syncCashReceived(val) {
+            cashReceived = val;
+            document.getElementById('cashReceivedDesktop').value = val;
+            document.getElementById('cashReceivedMobile').value = val;
+        }
+
         function syncLabor(val) {
             laborFee = Math.max(0, parseFloat(val) || 0);
             document.getElementById('laborDesktop').value = laborFee;
@@ -584,11 +611,14 @@
             Object.keys(cart).forEach(k => delete cart[k]);
             discount = 0;
             laborFee = 0;
+            cashReceived = '';
             selectedMechanicId = '';
             selectedCustomerId = '';
             walkinName = '';
             document.getElementById('discountDesktop').value = 0;
             document.getElementById('discountMobile').value = 0;
+            document.getElementById('cashReceivedDesktop').value = '';
+            document.getElementById('cashReceivedMobile').value = '';
             document.getElementById('laborDesktop').value = 0;
             document.getElementById('laborMobile').value = 0;
             document.getElementById('laborDesktop').disabled = true;
@@ -635,7 +665,8 @@
                 });
             }
 
-            const grandTotal = Math.max(0, subtotal + laborFee - discount);
+            const fbrFee = (items.length > 0 || laborFee > 0) ? 1 : 0;
+            const grandTotal = Math.max(0, subtotal + laborFee - discount + fbrFee);
 
             ['Desktop', 'Mobile'].forEach(mode => {
                 document.getElementById('cartItems' + mode).innerHTML = html;
@@ -648,14 +679,75 @@
             document.getElementById('mobileCartTotal').textContent = formatPKR(grandTotal);
         }
 
-        function checkoutPos() {
+        async function checkoutPos() {
             const items = Object.values(cart);
             if (items.length === 0 && laborFee <= 0) {
                 alert('Please add at least one part or mechanic mazdoori to the bill.');
                 return;
             }
-            alert('Bill Ready! Total: ' + document.getElementById('grandTotalDesktop').textContent);
-            clearCart();
+
+            if (customerType === 'registered' && !selectedCustomerId) {
+                alert('Please select a registered customer.');
+                return;
+            }
+
+            const btnDesktop = document.getElementById('checkoutBtnDesktop');
+            const btnMobile = document.getElementById('checkoutBtnMobile');
+            [btnDesktop, btnMobile].forEach(b => { if (b) b.disabled = true; });
+
+            try {
+                const response = await fetch('{{ route('pos.checkout') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        items: items.map(i => ({ id: i.id, qty: i.qty })),
+                        customer_type: customerType,
+                        customer_id: selectedCustomerId || null,
+                        walkin_name: walkinName || null,
+                        mechanic_id: selectedMechanicId || null,
+                        labor_fee: laborFee,
+                        discount: discount,
+                        cash_received: cashReceived !== '' ? parseFloat(cashReceived) : null
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const firstError = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Checkout failed.');
+                    alert(firstError);
+                    return;
+                }
+
+                if (data.updated_stocks) {
+                    Object.entries(data.updated_stocks).forEach(([partId, newStock]) => {
+                        const label = document.querySelector(`[data-stock-part="${partId}"]`);
+                        if (label) {
+                            label.textContent = 'Stock: ' + newStock;
+                            label.classList.toggle('text-success', newStock > 0);
+                            label.classList.toggle('text-muted', newStock <= 0);
+                        }
+                    });
+                }
+
+                clearCart();
+
+                const mobileDrawerEl = document.getElementById('mobileCartDrawer');
+                const mobileDrawer = mobileDrawerEl ? bootstrap.Offcanvas.getInstance(mobileDrawerEl) : null;
+                if (mobileDrawer) mobileDrawer.hide();
+
+                if (data.receipt_url) {
+                    window.open(data.receipt_url, '_blank');
+                }
+            } catch (err) {
+                alert('Network error while saving POS bill. Please try again.');
+            } finally {
+                [btnDesktop, btnMobile].forEach(b => { if (b) b.disabled = false; });
+            }
         }
     </script>
 </body>

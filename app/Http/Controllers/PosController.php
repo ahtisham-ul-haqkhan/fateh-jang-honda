@@ -4,8 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\BikeModel;
 use App\Models\Customer;
+use App\Models\PosSale;
+use App\Models\PosSaleItem;
 use App\Models\SparePart;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PosController extends Controller
@@ -40,5 +47,196 @@ class PosController extends Controller
         $categories = $parts->pluck('category')->filter()->unique()->sort()->values();
 
         return view('pos.index', compact('parts', 'bikeModels', 'mechanics', 'customers', 'categories'));
+    }
+
+    /**
+     * Process POS checkout: create pos_sales & pos_sale_items, deduct spare_parts stock.
+     */
+    public function checkout(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'items' => ['nullable', 'array'],
+            'items.*.id' => ['required', 'integer', 'exists:spare_parts,id'],
+            'items.*.qty' => ['required', 'integer', 'min:1'],
+            'customer_type' => ['required', 'in:walkin,registered'],
+            'customer_id' => ['nullable', 'required_if:customer_type,registered', 'exists:customers,id'],
+            'walkin_name' => ['nullable', 'string', 'max:150'],
+            'mechanic_id' => ['nullable', 'exists:users,id'],
+            'labor_fee' => ['nullable', 'numeric', 'min:0'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'cash_received' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $itemsInput = $validated['items'] ?? [];
+        $laborFee = round((float) ($validated['labor_fee'] ?? 0), 2);
+        $discount = round((float) ($validated['discount'] ?? 0), 2);
+
+        if (count($itemsInput) === 0 && $laborFee <= 0) {
+            throw ValidationException::withMessages([
+                'items' => ['Please add at least one part or mechanic mazdoori to the bill.'],
+            ]);
+        }
+
+        $result = DB::transaction(function () use ($validated, $itemsInput, $laborFee, $discount, $request) {
+            $customerName = 'Walk In Customer';
+            $customerId = null;
+
+            if ($validated['customer_type'] === 'registered' && ! empty($validated['customer_id'])) {
+                $customer = Customer::findOrFail($validated['customer_id']);
+                $customerId = $customer->id;
+                $customerName = $customer->name;
+            } elseif (filled($validated['walkin_name'] ?? null)) {
+                $customerName = trim((string) $validated['walkin_name']);
+            }
+
+            $partIds = collect($itemsInput)->pluck('id')->unique()->values();
+            $parts = SparePart::query()
+                ->whereIn('id', $partIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $preparedItems = [];
+            $itemsGrossTotal = 0.0;
+            $totalTax = 0.0;
+            $totalExTax = 0.0;
+            $updatedStocks = [];
+
+            foreach ($itemsInput as $row) {
+                $part = $parts->get((int) $row['id']);
+                $qty = (int) $row['qty'];
+
+                if (! $part || ! $part->is_active) {
+                    throw ValidationException::withMessages([
+                        'items' => ['One of the selected spare parts is unavailable.'],
+                    ]);
+                }
+
+                if ($part->stock_qty < $qty) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Insufficient stock for {$part->name} (available: {$part->stock_qty})."],
+                    ]);
+                }
+
+                $unitPrice = (float) $part->unit_price;
+                $gstPct = (float) ($part->gst_percentage ?? 0);
+                $lineTotal = round($unitPrice * $qty, 2);
+                $taxAmount = $gstPct > 0
+                    ? round($lineTotal - ($lineTotal / (1 + ($gstPct / 100))), 2)
+                    : 0.0;
+                $exTax = round($lineTotal - $taxAmount, 2);
+
+                $itemsGrossTotal += $lineTotal;
+                $totalTax += $taxAmount;
+                $totalExTax += $exTax;
+
+                $newStock = $part->stock_qty - $qty;
+                $part->decrement('stock_qty', $qty);
+                $updatedStocks[$part->id] = $newStock;
+
+                $preparedItems[] = [
+                    'spare_part_id' => $part->id,
+                    'part_number' => $part->part_number,
+                    'part_name' => $part->name,
+                    'unit_price' => $unitPrice,
+                    'gst_percentage' => $gstPct,
+                    'tax_amount' => $taxAmount,
+                    'quantity' => $qty,
+                    'line_total' => $lineTotal,
+                ];
+            }
+
+            $fbrPosFee = 1.00;
+            $subtotalExTax = round($totalExTax + $laborFee, 2);
+            $grandTotal = max(0, round($itemsGrossTotal + $laborFee - $discount + $fbrPosFee, 2));
+
+            $cashReceived = isset($validated['cash_received']) && (float) $validated['cash_received'] > 0
+                ? round((float) $validated['cash_received'], 2)
+                : $grandTotal;
+            $changeReturn = max(0, round($cashReceived - $grandTotal, 2));
+
+            $invoiceNumber = $this->generateInvoiceNumber();
+            $fbrInvoiceNo = '194385' . strtoupper(Str::random(10));
+
+            $sale = PosSale::create([
+                'invoice_number' => $invoiceNumber,
+                'fbr_invoice_no' => $fbrInvoiceNo,
+                'customer_type' => $validated['customer_type'],
+                'customer_id' => $customerId,
+                'customer_name' => $customerName,
+                'mechanic_id' => ! empty($validated['mechanic_id']) ? (int) $validated['mechanic_id'] : null,
+                'labor_fee' => $laborFee,
+                'subtotal' => $subtotalExTax,
+                'tax_total' => round($totalTax, 2),
+                'fbr_pos_fee' => $fbrPosFee,
+                'discount' => $discount,
+                'grand_total' => $grandTotal,
+                'cash_received' => $cashReceived,
+                'change_return' => $changeReturn,
+                'sold_at' => now(),
+                'created_by' => $request->user()?->id,
+            ]);
+
+            foreach ($preparedItems as $itemData) {
+                $sale->items()->create($itemData);
+            }
+
+            return [
+                'sale' => $sale,
+                'updated_stocks' => $updatedStocks,
+            ];
+        });
+
+        /** @var PosSale $sale */
+        $sale = $result['sale'];
+
+        return response()->json([
+            'success' => true,
+            'message' => "Invoice {$sale->invoice_number} saved successfully.",
+            'sale_id' => $sale->id,
+            'invoice_number' => $sale->invoice_number,
+            'grand_total' => (float) $sale->grand_total,
+            'receipt_url' => route('pos.receipt', $sale),
+            'updated_stocks' => $result['updated_stocks'],
+        ]);
+    }
+
+    /**
+     * List all POS sales with a receipt button on each row.
+     */
+    public function sales(): View
+    {
+        $sales = PosSale::query()
+            ->with(['customer', 'mechanic', 'creator'])
+            ->withCount('items')
+            ->latest('sold_at')
+            ->latest('id')
+            ->get();
+
+        return view('pos.sales', compact('sales'));
+    }
+
+    /**
+     * Render printable 80mm thermal POS receipt.
+     */
+    public function receipt(PosSale $posSale): View
+    {
+        $posSale->load(['items', 'customer', 'mechanic', 'creator']);
+
+        return view('pos.receipt', ['sale' => $posSale]);
+    }
+
+    private function generateInvoiceNumber(): string
+    {
+        $lastId = (int) PosSale::withTrashed()->max('id');
+        $next = 5120 + $lastId + 1;
+
+        do {
+            $candidate = (string) $next;
+            $exists = PosSale::withTrashed()->where('invoice_number', $candidate)->exists();
+            $next++;
+        } while ($exists);
+
+        return $candidate;
     }
 }

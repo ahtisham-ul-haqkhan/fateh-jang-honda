@@ -4,9 +4,41 @@
 @section('page-title', 'Showroom Dashboard')
 @section('page-subtitle', 'Fateh Jang Honda • Sales, Inventory & 3S Service Overview')
 
+@push('styles')
+    <style>
+        .dashboard-compact .showroom-banner {
+            padding: 0.75rem 1rem !important;
+        }
+        .dashboard-compact .showroom-banner h2 {
+            font-size: 1rem !important;
+        }
+        .dashboard-compact .vip-card.p-3 {
+            padding: 0.75rem !important;
+        }
+        .dashboard-compact .kpi-value {
+            font-size: 1.15rem !important;
+        }
+        .dashboard-compact .kpi-icon {
+            width: 34px;
+            height: 34px;
+            font-size: 0.95rem;
+        }
+        .dashboard-compact .table th,
+        .dashboard-compact .table td {
+            padding: 0.45rem 0.65rem;
+            font-size: 0.76rem;
+        }
+        .dashboard-compact .list-group-item {
+            padding-top: 0.4rem !important;
+            padding-bottom: 0.4rem !important;
+        }
+    </style>
+@endpush
+
 @section('content')
+<div class="dashboard-compact">
     <!-- Showroom Welcome Banner -->
-    <div class="showroom-banner p-3 mb-3">
+    <div class="showroom-banner p-3 mb-2">
         <div class="row align-items-center g-2 position-relative" style="z-index: 1;">
             <div class="col-12 col-lg-8">
                 <span class="badge bg-honda mb-1 px-2 py-1 rounded-pill" style="font-size: 0.66rem;">
@@ -21,15 +53,12 @@
                 <a href="{{ route('users.index') }}" class="btn btn-honda btn-sm px-3 py-1 rounded-2 fw-semibold flex-grow-1 flex-sm-grow-0">
                     <i class="bi bi-people me-1"></i> Staff &amp; Users
                 </a>
-                <a href="{{ route('roles.index') }}" class="btn btn-outline-light btn-sm px-3 py-1 rounded-2 fw-semibold flex-grow-1 flex-sm-grow-0">
-                    <i class="bi bi-person-badge me-1"></i> Roles
-                </a>
             </div>
         </div>
     </div>
 
     <!-- KPI Stat Cards -->
-    <div class="row g-2 g-md-3 mb-3">
+    <div class="row g-2 mb-2">
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="vip-card p-3 h-100">
                 <div class="d-flex align-items-start justify-content-between">
@@ -100,7 +129,7 @@
     </div>
 
     <!-- Analytics Graphs Row -->
-    <div class="row g-2 g-md-3 mb-3">
+    <div class="row g-2 mb-2">
         <div class="col-12 col-lg-8">
             <div class="vip-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-2">
@@ -110,7 +139,7 @@
                     </div>
                     <span class="badge bg-honda-soft rounded-pill px-2 py-1" style="font-size: 0.68rem;">2026</span>
                 </div>
-                <div style="position: relative; height: 240px;">
+                <div style="position: relative; height: 185px;">
                     <canvas id="salesTrendChart"></canvas>
                 </div>
             </div>
@@ -125,7 +154,7 @@
                     </div>
                     <span class="badge bg-light text-dark border rounded-pill px-2 py-1" style="font-size: 0.68rem;">48 Units</span>
                 </div>
-                <div style="position: relative; height: 240px;">
+                <div style="position: relative; height: 185px;">
                     <canvas id="modelShareChart"></canvas>
                 </div>
             </div>
@@ -133,7 +162,7 @@
     </div>
 
     <!-- Parts Buy & Sell Month-wise Graph + Showroom Stock by Model -->
-    <div class="row g-2 g-md-3 mb-3">
+    <div class="row g-2 mb-2">
         <div class="col-12 col-lg-8">
             <div class="vip-card p-3 h-100">
                 <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-2">
@@ -146,7 +175,7 @@
                         <span class="badge bg-honda-soft rounded-pill px-2 py-1" style="font-size: 0.68rem;">Sell: 1,515 Qty</span>
                     </div>
                 </div>
-                <div style="position: relative; height: 250px;">
+                <div style="position: relative; height: 190px;">
                     <canvas id="partsBuySellChart"></canvas>
                 </div>
             </div>
@@ -217,7 +246,7 @@
     </div>
 
     <!-- Bike Sales vs Cash Collected & Low Stock Parts -->
-    <div class="row g-2 g-md-3 mb-3">
+    <div class="row g-2 mb-2">
         <div class="col-12 col-lg-7">
             <div class="vip-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-2">
@@ -226,7 +255,7 @@
                         <small class="text-muted" style="font-size: 0.72rem;">6-month PKR comparison from showroom ledger</small>
                     </div>
                 </div>
-                <div style="position: relative; height: 260px;">
+                <div style="position: relative; height: 195px;">
                     <canvas id="bikeSalesVsCashChart"></canvas>
                 </div>
             </div>
@@ -274,10 +303,10 @@
     </div>
 
     <!-- Recent Bookings & Sales & Customer Khata Balances -->
-    <div class="row g-2 g-md-3 mb-3">
+    <div class="row g-2 mb-2">
         <div class="col-12 col-lg-7">
             <div class="vip-card overflow-hidden h-100">
-        <div class="p-3 border-bottom d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+        <div class="p-2 px-3 border-bottom d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
             <div>
                 <h3 class="fw-bold mb-0" style="font-size: 0.9rem;">Recent Bookings &amp; Sales</h3>
                 <small class="text-muted" style="font-size: 0.72rem;">Latest motorcycle invoices from Fateh Jang Showroom</small>
@@ -393,8 +422,7 @@
             </div>
         </div>
     </div>
-
-    
+</div>
 @endsection
 
 @push('scripts')

@@ -26,6 +26,15 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::get('/pos', [PosController::class, 'index'])
         ->middleware('can:pos.view')
         ->name('pos.index');
+    Route::post('/pos/checkout', [PosController::class, 'checkout'])
+        ->middleware('can:pos.view')
+        ->name('pos.checkout');
+    Route::get('/pos/sales', [PosController::class, 'sales'])
+        ->middleware('can:pos.view')
+        ->name('pos.sales');
+    Route::get('/pos/sales/{posSale}/receipt', [PosController::class, 'receipt'])
+        ->middleware('can:pos.view')
+        ->name('pos.receipt');
 
     // Roles
     Route::get('/roles', [RoleController::class, 'index'])->middleware('can:roles.view')->name('roles.index');
