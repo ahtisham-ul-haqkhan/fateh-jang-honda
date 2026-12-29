@@ -23,6 +23,7 @@ class PermissionSeeder extends Seeder
             'Parts Inventory' => ['view', 'create', 'delete'],
             'Customers' => ['view', 'create', 'edit', 'delete'],
             'POS' => ['view', 'sales'],
+            'Reports' => ['daily'],
             'Users' => ['view', 'create', 'edit', 'delete'],
             'Roles' => ['view', 'create', 'edit', 'delete'],
         ];
@@ -37,6 +38,7 @@ class PermissionSeeder extends Seeder
             'Parts Inventory' => 'inventory',
             'Customers' => 'customers',
             'POS' => 'pos',
+            'Reports' => 'reports',
             'Users' => 'users',
             'Roles' => 'roles',
         ];
@@ -49,6 +51,7 @@ class PermissionSeeder extends Seeder
                 $label = match (true) {
                     $action === 'login' => 'Login Access',
                     $prefix === 'pos' && $action === 'sales' => 'POS Sales History',
+                    $prefix === 'reports' && $action === 'daily' => 'Daily Sales Report',
                     default => ucfirst($action).' '.$module,
                 };
                 $permission = Permission::updateOrCreate(
@@ -64,14 +67,15 @@ class PermissionSeeder extends Seeder
 
         $loginPermId = Permission::where('slug', 'auth.login')->value('id');
         $posSalesPermId = Permission::where('slug', 'pos.sales')->value('id');
+        $dailyReportPermId = Permission::where('slug', 'reports.daily')->value('id');
 
-        // Ensure Admin role has all permissions (including Login Access and POS Sales)
+        // Ensure Admin role has all permissions (including Login Access, POS Sales, and Daily Report)
         $adminRole = Role::where('slug', 'admin')->first();
         if ($adminRole) {
             if ($adminRole->permissions()->count() === 0) {
                 $adminRole->permissions()->sync($allPermissionIds);
             } else {
-                $attachIds = array_filter([$loginPermId, $posSalesPermId]);
+                $attachIds = array_filter([$loginPermId, $posSalesPermId, $dailyReportPermId]);
                 if (! empty($attachIds)) {
                     $adminRole->permissions()->syncWithoutDetaching($attachIds);
                 }

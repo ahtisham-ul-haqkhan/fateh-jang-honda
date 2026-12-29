@@ -61,13 +61,20 @@
                 </div>
             @endif
 
-            @can('spare-parts.create')
-                <div class="col-12 col-md-auto ms-md-auto">
-                    <a href="{{ route('spare-parts.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold w-100">
-                        <i class="bi bi-plus-circle me-1"></i> Add Part
-                    </a>
+            @if (auth()->user()?->isSuperAdmin() || auth()->user()?->can('spare-parts.create'))
+                <div class="col-12 col-md-auto ms-md-auto d-flex flex-wrap gap-2">
+                    @if (auth()->user()?->isSuperAdmin())
+                        <a href="{{ route('spare-parts.export-sql') }}" class="btn btn-dark btn-sm rounded-2 px-3 fw-semibold flex-grow-1 flex-md-grow-0">
+                            <i class="bi bi-database-down me-1"></i> Export SQL
+                        </a>
+                    @endif
+                    @can('spare-parts.create')
+                        <a href="{{ route('spare-parts.create') }}" class="btn btn-honda btn-sm rounded-2 px-3 fw-semibold flex-grow-1 flex-md-grow-0">
+                            <i class="bi bi-plus-circle me-1"></i> Add Part
+                        </a>
+                    @endcan
                 </div>
-            @endcan
+            @endif
         </form>
     </div>
 

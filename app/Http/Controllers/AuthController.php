@@ -77,6 +77,7 @@ class AuthController extends Controller
             $user->hasPermission('dashboard.view') => 'dashboard',
             $user->hasPermission('pos.view') => 'pos.index',
             $user->hasPermission('pos.sales') => 'pos.sales',
+            $user->hasPermission('reports.daily') => 'reports.daily',
             $user->hasPermission('bike-sales.view') => 'bike-sales.index',
             $user->hasPermission('customer-ledger.view') => 'customer-ledger.index',
             $user->hasPermission('inventory.view') => 'inventory.index',

@@ -113,6 +113,20 @@
             </ul>
         @endif
 
+        @if (auth()->user()?->can('reports.daily'))
+            <div class="nav-section-label">REPORTS</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                @can('reports.daily')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('reports.daily') ? 'active' : '' }}" href="{{ route('reports.daily') }}">
+                            <i class="bi bi-file-earmark-bar-graph"></i>
+                            <span>Daily Sales Report</span>
+                        </a>
+                    </li>
+                @endcan
+            </ul>
+        @endif
+
         @if (auth()->user()?->can('users.view') || auth()->user()?->can('roles.view'))
             <div class="nav-section-label">ACCESS &amp; ADMIN</div>
             <ul class="nav flex-column gap-1">

@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerLedgerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SparePartController;
 use App\Http\Controllers\UserController;
@@ -33,6 +34,11 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::get('/pos/sales/{posSale}/receipt', [PosController::class, 'receipt'])
         ->middleware('can:pos.sales')
         ->name('pos.receipt');
+
+    // Reports
+    Route::get('/reports/daily', [ReportController::class, 'daily'])
+        ->middleware('can:reports.daily')
+        ->name('reports.daily');
 
     // Roles
     Route::get('/roles', [RoleController::class, 'index'])->middleware('can:roles.view')->name('roles.index');
@@ -60,6 +66,7 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
 
     // Spare Parts Catalog
     Route::get('/spare-parts', [SparePartController::class, 'index'])->middleware('can:spare-parts.view')->name('spare-parts.index');
+    Route::get('/spare-parts/export-sql', [SparePartController::class, 'exportSql'])->middleware('can:spare-parts.view')->name('spare-parts.export-sql');
     Route::get('/spare-parts/create', [SparePartController::class, 'create'])->middleware('can:spare-parts.create')->name('spare-parts.create');
     Route::post('/spare-parts', [SparePartController::class, 'store'])->middleware('can:spare-parts.create')->name('spare-parts.store');
     Route::get('/spare-parts/{spare_part}/edit', [SparePartController::class, 'edit'])->middleware('can:spare-parts.edit')->name('spare-parts.edit');
