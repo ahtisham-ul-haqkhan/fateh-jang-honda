@@ -76,13 +76,22 @@ class AuthController extends Controller
         $landingRoute = match (true) {
             $user->hasPermission('dashboard.view') => 'dashboard',
             $user->hasPermission('pos.view') => 'pos.index',
+            $user->hasPermission('pos.sales') => 'pos.sales',
+            $user->hasPermission('bike-sales.view') => 'bike-sales.index',
+            $user->hasPermission('customer-ledger.view') => 'customer-ledger.index',
+            $user->hasPermission('inventory.view') => 'inventory.index',
             $user->hasPermission('spare-parts.view') => 'spare-parts.index',
             $user->hasPermission('customers.view') => 'customers.index',
             $user->hasPermission('bike-models.view') => 'bike-models.index',
             $user->hasPermission('users.view') => 'users.index',
             $user->hasPermission('roles.view') => 'roles.index',
-            default => 'dashboard',
+            default => 'password.edit',
         };
+
+        $intended = $request->session()->get('url.intended');
+        if ($intended && rtrim((string) parse_url($intended, PHP_URL_PATH), '/') === '' && ! $user->hasPermission('dashboard.view')) {
+            $request->session()->forget('url.intended');
+        }
 
         return redirect()
             ->intended(route($landingRoute))

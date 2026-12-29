@@ -22,7 +22,7 @@ class PermissionSeeder extends Seeder
             'Parts Catalog' => ['view', 'create', 'edit', 'delete'],
             'Parts Inventory' => ['view', 'create', 'delete'],
             'Customers' => ['view', 'create', 'edit', 'delete'],
-            'POS' => ['view'],
+            'POS' => ['view', 'sales'],
             'Users' => ['view', 'create', 'edit', 'delete'],
             'Roles' => ['view', 'create', 'edit', 'delete'],
         ];
@@ -46,7 +46,11 @@ class PermissionSeeder extends Seeder
         foreach ($modules as $module => $actions) {
             $prefix = $prefixMap[$module];
             foreach ($actions as $action) {
-                $label = $action === 'login' ? 'Login Access' : ucfirst($action).' '.$module;
+                $label = match (true) {
+                    $action === 'login' => 'Login Access',
+                    $prefix === 'pos' && $action === 'sales' => 'POS Sales History',
+                    default => ucfirst($action).' '.$module,
+                };
                 $permission = Permission::updateOrCreate(
                     ['slug' => "{$prefix}.{$action}"],
                     [
@@ -59,25 +63,32 @@ class PermissionSeeder extends Seeder
         }
 
         $loginPermId = Permission::where('slug', 'auth.login')->value('id');
+        $posSalesPermId = Permission::where('slug', 'pos.sales')->value('id');
 
-        // Ensure Admin role has all permissions (including Login Access)
+        // Ensure Admin role has all permissions (including Login Access and POS Sales)
         $adminRole = Role::where('slug', 'admin')->first();
         if ($adminRole) {
             if ($adminRole->permissions()->count() === 0) {
                 $adminRole->permissions()->sync($allPermissionIds);
-            } elseif ($loginPermId) {
-                $adminRole->permissions()->syncWithoutDetaching([$loginPermId]);
+            } else {
+                $attachIds = array_filter([$loginPermId, $posSalesPermId]);
+                if (! empty($attachIds)) {
+                    $adminRole->permissions()->syncWithoutDetaching($attachIds);
+                }
             }
         }
 
-        // Ensure POS role has default permissions (including Login Access)
+        // Ensure POS role has default permissions (including Login Access and POS Sales)
         $posRole = Role::where('slug', 'pos')->first();
         if ($posRole) {
             if ($posRole->permissions()->count() === 0) {
-                $posPermIds = Permission::whereIn('slug', ['auth.login', 'pos.view', 'spare-parts.view', 'customers.view', 'customers.create'])->pluck('id');
+                $posPermIds = Permission::whereIn('slug', ['auth.login', 'pos.view', 'pos.sales', 'spare-parts.view', 'customers.view', 'customers.create'])->pluck('id');
                 $posRole->permissions()->sync($posPermIds);
-            } elseif ($loginPermId) {
-                $posRole->permissions()->syncWithoutDetaching([$loginPermId]);
+            } else {
+                $attachIds = array_filter([$loginPermId, $posSalesPermId]);
+                if (! empty($attachIds)) {
+                    $posRole->permissions()->syncWithoutDetaching($attachIds);
+                }
             }
         }
     }

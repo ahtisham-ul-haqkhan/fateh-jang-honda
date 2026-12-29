@@ -7,6 +7,8 @@ use App\Models\CustomerTransaction;
 use App\Models\SparePart;
 use App\Services\CustomerLedgerService;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -18,8 +20,30 @@ class DashboardController extends Controller
     /**
      * Display the showroom dashboard.
      */
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
+        $user = Auth::user();
+        if ($user && ! $user->hasPermission('dashboard.view')) {
+            $fallbackRoute = match (true) {
+                $user->hasPermission('pos.view') => 'pos.index',
+                $user->hasPermission('pos.sales') => 'pos.sales',
+                $user->hasPermission('bike-sales.view') => 'bike-sales.index',
+                $user->hasPermission('customer-ledger.view') => 'customer-ledger.index',
+                $user->hasPermission('inventory.view') => 'inventory.index',
+                $user->hasPermission('spare-parts.view') => 'spare-parts.index',
+                $user->hasPermission('customers.view') => 'customers.index',
+                $user->hasPermission('bike-models.view') => 'bike-models.index',
+                $user->hasPermission('users.view') => 'users.index',
+                $user->hasPermission('roles.view') => 'roles.index',
+                default => null,
+            };
+
+            if ($fallbackRoute) {
+                return redirect()->route($fallbackRoute);
+            }
+
+            abort(403);
+        }
         $endMonth = Carbon::now()->endOfMonth();
         $startMonth = Carbon::now()->startOfMonth()->subMonths(5);
 

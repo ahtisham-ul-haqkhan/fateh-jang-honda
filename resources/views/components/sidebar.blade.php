@@ -72,7 +72,7 @@
             </ul>
         @endif
 
-        @if (auth()->user()?->can('pos.view') || auth()->user()?->can('spare-parts.view') || auth()->user()?->can('inventory.view'))
+        @if (auth()->user()?->can('pos.view') || auth()->user()?->can('pos.sales') || auth()->user()?->can('spare-parts.view') || auth()->user()?->can('inventory.view'))
             <div class="nav-section-label">3S WORKSHOP &amp; PARTS</div>
             <ul class="nav flex-column gap-1 mb-3">
                 @can('pos.view')
@@ -82,6 +82,9 @@
                             <span>POS Terminal</span>
                         </a>
                     </li>
+                @endcan
+
+                @can('pos.sales')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('pos.sales', 'pos.receipt') ? 'active' : '' }}" href="{{ route('pos.sales') }}">
                             <i class="bi bi-receipt"></i>

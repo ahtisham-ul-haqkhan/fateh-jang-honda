@@ -19,9 +19,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])
-        ->middleware('can:dashboard.view')
-        ->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/pos', [PosController::class, 'index'])
         ->middleware('can:pos.view')
@@ -30,10 +28,10 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
         ->middleware('can:pos.view')
         ->name('pos.checkout');
     Route::get('/pos/sales', [PosController::class, 'sales'])
-        ->middleware('can:pos.view')
+        ->middleware('can:pos.sales')
         ->name('pos.sales');
     Route::get('/pos/sales/{posSale}/receipt', [PosController::class, 'receipt'])
-        ->middleware('can:pos.view')
+        ->middleware('can:pos.sales')
         ->name('pos.receipt');
 
     // Roles

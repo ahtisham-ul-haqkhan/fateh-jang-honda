@@ -180,12 +180,16 @@
                 <span class="badge bg-secondary bg-opacity-25 text-white d-none d-sm-inline-block py-2 px-2">
                     <i class="bi bi-person-circle me-1"></i>{{ auth()->user()->name }}
                 </span>
-                <a href="{{ route('pos.sales') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
-                    <i class="bi bi-receipt me-1"></i><span class="d-none d-sm-inline">POS Sales</span>
-                </a>
-                <a href="{{ route('dashboard') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
-                    <i class="bi bi-grid me-1"></i><span class="d-none d-sm-inline">Dashboard</span>
-                </a>
+                @can('pos.sales')
+                    <a href="{{ route('pos.sales') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
+                        <i class="bi bi-receipt me-1"></i><span class="d-none d-sm-inline">POS Sales</span>
+                    </a>
+                @endcan
+                @can('dashboard.view')
+                    <a href="{{ route('dashboard') }}" class="btn btn-outline-light btn-sm rounded-2" style="font-size: 0.76rem;">
+                        <i class="bi bi-grid me-1"></i><span class="d-none d-sm-inline">Dashboard</span>
+                    </a>
+                @endcan
             </div>
         </div>
     </header>

@@ -5,9 +5,11 @@
 @section('page-subtitle', 'All spare parts counter bills and thermal receipts')
 
 @section('page-actions')
-    <a href="{{ route('pos.index') }}" class="btn btn-honda btn-sm rounded-2 px-3 py-1 fw-semibold" style="font-size: 0.78rem;">
-        <i class="bi bi-upc-scan me-1"></i> Open POS Terminal
-    </a>
+    @can('pos.view')
+        <a href="{{ route('pos.index') }}" class="btn btn-honda btn-sm rounded-2 px-3 py-1 fw-semibold" style="font-size: 0.78rem;">
+            <i class="bi bi-upc-scan me-1"></i> Open POS Terminal
+        </a>
+    @endcan
 @endsection
 
 @push('styles')
