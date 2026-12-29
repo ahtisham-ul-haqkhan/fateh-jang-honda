@@ -36,6 +36,12 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     Route::get('/pos/sales/{posSale}/receipt', [PosController::class, 'receipt'])
         ->middleware('can:pos.sales')
         ->name('pos.receipt');
+    Route::get('/pos/sales/{posSale}/edit', [PosController::class, 'edit'])
+        ->middleware('can:pos.sales')
+        ->name('pos.edit');
+    Route::put('/pos/sales/{posSale}', [PosController::class, 'update'])
+        ->middleware('can:pos.sales')
+        ->name('pos.update');
 
     // POS Udhar / Khata
     Route::get('/pos/udhar', [PosUdharController::class, 'index'])

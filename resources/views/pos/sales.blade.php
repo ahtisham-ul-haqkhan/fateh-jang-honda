@@ -47,7 +47,7 @@
                         <th>Items</th>
                         <th>Total Bill</th>
                         <th>Cashier</th>
-                        <th class="text-end">Receipt</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -79,7 +79,12 @@
                             </td>
                             <td class="fw-bold text-dark">PKR {{ number_format((float) $sale->grand_total, 2) }}</td>
                             <td class="text-muted">{{ $sale->creator?->name ?? 'Admin' }}</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
+                                @if (auth()->user()?->isSuperAdmin())
+                                    <a href="{{ route('pos.edit', $sale) }}" class="btn btn-sm btn-light border rounded-2 px-2 py-1 me-1" title="Edit Invoice">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </a>
+                                @endif
                                 <a href="{{ route('pos.receipt', $sale) }}" target="_blank" class="btn btn-outline-honda btn-sm rounded-2 px-2 py-1" title="View / Print Receipt">
                                     <i class="bi bi-receipt"></i>
                                 </a>
