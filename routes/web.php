@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BikeModelController;
 use App\Http\Controllers\BikeSaleController;
@@ -21,7 +22,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 });
 
-Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
+Route::middleware(['auth', 'active.user', 'prevent.back', 'log.activity'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/pos', [PosController::class, 'index'])
@@ -60,6 +61,12 @@ Route::middleware(['auth', 'active.user', 'prevent.back'])->group(function () {
     // Full Database SQL Backup (Super Admin only)
     Route::get('/backup/database', [DatabaseBackupController::class, 'download'])
         ->name('backup.database');
+
+    // System Activity & Route Audit Logs (Super Admin only)
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+        ->name('activity-logs.index');
+    Route::delete('/activity-logs/prune', [ActivityLogController::class, 'prune'])
+        ->name('activity-logs.prune');
 
     // Reports
     Route::get('/reports/daily', [ReportController::class, 'daily'])

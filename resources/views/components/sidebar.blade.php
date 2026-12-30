@@ -142,7 +142,7 @@
             </ul>
         @endif
 
-        @if (auth()->user()?->can('users.view') || auth()->user()?->can('roles.view'))
+        @if (auth()->user()?->can('users.view') || auth()->user()?->can('roles.view') || auth()->user()?->isSuperAdmin())
             <div class="nav-section-label">ACCESS &amp; ADMIN</div>
             <ul class="nav flex-column gap-1">
                 @can('users.view')
@@ -162,6 +162,15 @@
                         </a>
                     </li>
                 @endcan
+
+                @if (auth()->user()?->isSuperAdmin())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}" href="{{ route('activity-logs.index') }}">
+                            <i class="bi bi-activity"></i>
+                            <span>Activity Logs</span>
+                        </a>
+                    </li>
+                @endif
             </ul>
         @endif
     </div>
