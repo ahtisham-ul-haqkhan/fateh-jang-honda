@@ -142,7 +142,7 @@
 
         @if ($logs->hasPages())
             <div class="p-3 border-top">
-                {{ $logs->links() }}
+                {{ $logs->onEachSide(1)->links('pagination::bootstrap-5') }}
             </div>
         @endif
     </div>
