@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BikeModelController;
 use App\Http\Controllers\BikeSaleController;
+use App\Http\Controllers\BikeStockController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLedgerController;
 use App\Http\Controllers\DashboardController;
@@ -96,6 +97,12 @@ Route::middleware(['auth', 'active.user', 'prevent.back', 'log.activity'])->grou
     Route::get('/bike-models/{bike_model}/edit', [BikeModelController::class, 'edit'])->middleware('can:bike-models.edit')->name('bike-models.edit');
     Route::put('/bike-models/{bike_model}', [BikeModelController::class, 'update'])->middleware('can:bike-models.edit')->name('bike-models.update');
     Route::delete('/bike-models/{bike_model}', [BikeModelController::class, 'destroy'])->middleware('can:bike-models.delete')->name('bike-models.destroy');
+
+    // Bike Stock
+    Route::get('/bike-stock', [BikeStockController::class, 'index'])->middleware('can:bike-stock.view')->name('bike-stock.index');
+    Route::get('/bike-stock/create', [BikeStockController::class, 'create'])->middleware('can:bike-stock.create')->name('bike-stock.create');
+    Route::post('/bike-stock', [BikeStockController::class, 'store'])->middleware('can:bike-stock.create')->name('bike-stock.store');
+    Route::delete('/bike-stock/{bikeStock}', [BikeStockController::class, 'destroy'])->middleware('can:bike-stock.delete')->name('bike-stock.destroy');
 
     // Spare Parts Catalog
     Route::get('/spare-parts', [SparePartController::class, 'index'])->middleware('can:spare-parts.view')->name('spare-parts.index');

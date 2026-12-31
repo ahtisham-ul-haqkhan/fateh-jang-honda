@@ -422,9 +422,10 @@
 
             $('#bike_model_id').on('change', function () {
                 if ($('#entry_mode').val() === 'sale') {
-                    const price = $(this).find(':selected').data('price');
-                    if (price && !$('#sale_amount').data('manual')) {
-                        $('#sale_amount').val(price);
+                    const selectedId = $(this).val();
+                    const modelObj = allModels.find(m => String(m.id) === String(selectedId));
+                    if (modelObj && parseFloat(modelObj.price) > 0) {
+                        $('#sale_amount').val(parseFloat(modelObj.price));
                     }
                 }
             });
@@ -433,9 +434,6 @@
                 const val = parseFloat(this.value);
                 if (!isNaN(val) && val > 900000) {
                     this.value = 900000;
-                }
-                if (this.id === 'sale_amount') {
-                    $(this).data('manual', this.value !== '');
                 }
             });
 

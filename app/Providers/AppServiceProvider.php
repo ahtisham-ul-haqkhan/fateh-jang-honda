@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\ActivityLog;
 use App\Models\BikeModel;
 use App\Models\BikeSale;
+use App\Models\BikeStockEntry;
 use App\Models\Customer;
 use App\Models\CustomerTransaction;
 use App\Models\PartStockEntry;
@@ -179,6 +180,7 @@ class AppServiceProvider extends ServiceProvider
         $auditedModels = [
             BikeModel::class,
             BikeSale::class,
+            BikeStockEntry::class,
             Customer::class,
             CustomerTransaction::class,
             PartStockEntry::class,

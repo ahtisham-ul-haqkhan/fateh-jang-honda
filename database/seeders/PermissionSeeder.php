@@ -17,6 +17,7 @@ class PermissionSeeder extends Seeder
             'System Access' => ['login'],
             'Dashboard' => ['view'],
             'Bike Models' => ['view', 'create', 'edit', 'delete'],
+            'Bike Stock' => ['view', 'create', 'delete'],
             'Bike Sales' => ['view', 'create', 'delete'],
             'Customer Khata' => ['view', 'create', 'delete'],
             'Parts Catalog' => ['view', 'create', 'edit', 'delete'],
@@ -32,6 +33,7 @@ class PermissionSeeder extends Seeder
             'System Access' => 'auth',
             'Dashboard' => 'dashboard',
             'Bike Models' => 'bike-models',
+            'Bike Stock' => 'bike-stock',
             'Bike Sales' => 'bike-sales',
             'Customer Khata' => 'customer-ledger',
             'Parts Catalog' => 'spare-parts',
@@ -70,14 +72,15 @@ class PermissionSeeder extends Seeder
         $posSalesPermId = Permission::where('slug', 'pos.sales')->value('id');
         $posUdharPermId = Permission::where('slug', 'pos.udhar')->value('id');
         $dailyReportPermId = Permission::where('slug', 'reports.daily')->value('id');
+        $bikeStockPermIds = Permission::where('module', 'Bike Stock')->pluck('id')->all();
 
-        // Ensure Admin role has all permissions (including Login Access, POS Sales, POS Udhar, and Daily Report)
+        // Ensure Admin role has all permissions (including Login Access, POS Sales, POS Udhar, Daily Report, and Bike Stock)
         $adminRole = Role::where('slug', 'admin')->first();
         if ($adminRole) {
             if ($adminRole->permissions()->count() === 0) {
                 $adminRole->permissions()->sync($allPermissionIds);
             } else {
-                $attachIds = array_filter([$loginPermId, $posSalesPermId, $posUdharPermId, $dailyReportPermId]);
+                $attachIds = array_filter(array_merge([$loginPermId, $posSalesPermId, $posUdharPermId, $dailyReportPermId], $bikeStockPermIds));
                 if (! empty($attachIds)) {
                     $adminRole->permissions()->syncWithoutDetaching($attachIds);
                 }

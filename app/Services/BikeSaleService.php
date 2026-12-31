@@ -145,6 +145,9 @@ class BikeSaleService
                 ]);
             }
 
+            // Deduct 1 unit from showroom bike stock
+            BikeModel::where('id', $sale->bike_model_id)->decrement('stock_qty', 1);
+
             return $sale;
         });
     }
@@ -155,6 +158,9 @@ class BikeSaleService
     public function deleteSale(BikeSale $sale): void
     {
         DB::transaction(function () use ($sale) {
+            if ($sale->bike_model_id) {
+                BikeModel::where('id', $sale->bike_model_id)->increment('stock_qty', 1);
+            }
             $sale->transactions()->delete();
             $sale->delete();
         });

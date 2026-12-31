@@ -22,7 +22,7 @@
 
     <!-- Navigation Links -->
     <div class="sidebar-nav flex-grow-1 overflow-y-auto px-2 py-3">
-        @if (auth()->user()?->can('dashboard.view') || auth()->user()?->can('bike-models.view') || auth()->user()?->can('bike-sales.view') || auth()->user()?->can('customers.view') || auth()->user()?->can('customer-ledger.view'))
+        @if (auth()->user()?->can('dashboard.view') || auth()->user()?->can('bike-models.view') || auth()->user()?->can('bike-stock.view') || auth()->user()?->can('bike-sales.view') || auth()->user()?->can('customers.view') || auth()->user()?->can('customer-ledger.view'))
             <div class="nav-section-label">MAIN MENU</div>
             <ul class="nav flex-column gap-1 mb-3">
                 @can('dashboard.view')
@@ -39,6 +39,15 @@
                         <a class="nav-link {{ request()->routeIs('bike-models.*') ? 'active' : '' }}" href="{{ route('bike-models.index') }}">
                             <i class="bi bi-bicycle"></i>
                             <span>Bike Models</span>
+                        </a>
+                    </li>
+                @endcan
+
+                @can('bike-stock.view')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('bike-stock.*') ? 'active' : '' }}" href="{{ route('bike-stock.index') }}">
+                            <i class="bi bi-box2-heart"></i>
+                            <span>Bike Stock</span>
                         </a>
                     </li>
                 @endcan

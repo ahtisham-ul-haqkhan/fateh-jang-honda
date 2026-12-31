@@ -21,6 +21,7 @@ class BikeModel extends Model
         'slug',
         'engine_cc',
         'price',
+        'stock_qty',
         'colors',
         'image',
         'is_active',
@@ -35,6 +36,7 @@ class BikeModel extends Model
     {
         return [
             'price' => 'decimal:2',
+            'stock_qty' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -61,5 +63,13 @@ class BikeModel extends Model
     public function spareParts(): HasMany
     {
         return $this->hasMany(SparePart::class);
+    }
+
+    /**
+     * Get stock entries for this bike model.
+     */
+    public function stockEntries(): HasMany
+    {
+        return $this->hasMany(BikeStockEntry::class);
     }
 }
